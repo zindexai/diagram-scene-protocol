@@ -2,6 +2,26 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v11.0.0
+
+Added: `theme`, a top-level field (3.1, 3.5), and `updateScene`'s `theme` (10.8): `clean`, `dark`, `blueprint` or `sketch`, the look every drawing of the document uses. Leaving it out means `clean`, and the reference engine stores `clean` as no `theme` (11). A `theme` written inside `scene` is moved to the top level (11). A new `theme` moves nothing.
+
+Added: `updateScene`'s `canvas.background` takes `null`, which removes the canvas color (10.8). Before, it could only be replaced.
+
+Changed: `updateScene`'s `canvas` takes `width`, `height`, `background`, `grid` and `snap`, and any other key makes the envelope invalid (10.8). Before, the schema accepted any key there, and `grid` and `snap` were merged without being listed.
+
+Added: the reference engine's warning `DARK_DESIGN_ON_LIGHT_THEME`, for a document drawn in `clean` whose colors were made for a dark canvas (3.5).
+
+Added: the reference engine reads a Mermaid text's theme, under `config:` in front matter or in `%%{init}%%`, as the document's `theme`. Zindex's names (`clean`, `dark`, `blueprint`, `sketch`) are themselves. Mermaid's other dark themes are `dark`, or `sketch` with `look: handDrawn`. `default` is `clean`, and any other theme is `clean` with the note `THEME_APPROXIMATED`.
+
+A Mermaid edit whose text names no theme keeps the document's. Its Mermaid view writes `theme: dark` for `dark` and for `sketch` (with `look: handDrawn`), and nothing for `clean` or `blueprint`, with the note `THEME_NOT_EXPORTED` for `blueprint`. Before, the config was ignored apart from a sequence diagram's settings.
+
+Changed: a dark `scene.canvas.background` no longer chooses the theme (3.2, 3.5). The reference engine draws a document without `theme` in `clean`, on the canvas the document sets. Before, a dark `canvas.background` with no theme was drawn in `dark`. To keep such a document dark, set `theme` to `dark`.
+
+Changed: `clean` is the reference engine's default look, the one a document without a theme was already drawn in: `#333333` lines and borders at 1 px, and black text, on white. Before, `clean` was a theme of its own, with `#666666` lines at 1.5 px, light gray container borders, blue accents and rounder corners.
+
+Changed: the reference engine paints the canvas the document sets in every theme: `palette.background`, else `scene.canvas.background`, else the theme's own (3.5). Under `dark`, `blueprint` and `sketch` it adapts a design made for a light canvas, its canvas color included, in every drawing, and draws any other as written. Before, those themes drew their own canvas over `scene.canvas.background`, and only a preview in one adapted colors.
+
 ## v10.4.0
 
 Changed: in an `architecture` document, or one without a family, whose `layoutStrategy.direction` is `LR`, the reference engine lays AWS's groups out as AWS's left-to-right reference diagrams draw them (5.5). A VPC's Availability Zones are rows, one above another, and its subnets are columns shared by every zone, public first. AWS Cloud's and a Region's other members stand in a column before or after what the frame holds, by the direction of their edges. Every zone keeps room between its title and its subnets for the header of a tier or a spanning frame round them. No direction, `TB`, `BT` or `RL` keeps the zones as columns, and so does a document whose positions already stand that way, until it is laid out again. Before, every direction drew the zones as columns. No input field or value changed.

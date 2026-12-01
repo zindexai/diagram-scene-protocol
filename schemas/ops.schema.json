@@ -1938,13 +1938,20 @@
                 "enum": ["architecture", "flowchart", "workflow", "entityRelationship", "sequence", "network", "orgchart", "uiflow", null],
                 "description": "Update the diagram family declaration, or pass null to remove it. A new or removed family places every node again, as autoLayout without elements does."
               },
+              "theme": {
+                "enum": ["clean", "dark", "blueprint", "sketch"],
+                "description": "Set the look the diagram is drawn in (scene.schema.json's theme): clean, dark, blueprint or sketch. Send clean for the default look; null is refused. A theme never changes layout or text sizes. Colors you set win over the theme's: dark, blueprint and sketch adapt a design made for a light canvas to read on theirs, and draw any other as written, but for a frame too light for the theme's text."
+              },
               "canvas": {
                 "type": "object",
-                "description": "Partial merge into canvas dimensions and background",
+                "description": "Partial merge into the canvas: width, height, background, grid and snap",
+                "additionalProperties": false,
                 "properties": {
                   "width": { "type": "number", "minimum": 0 },
                   "height": { "type": "number", "minimum": 0 },
-                  "background": { "type": "string" }
+                  "background": { "type": ["string", "null"], "description": "Canvas color (scene.schema.json's canvas.background); null removes it, so the theme's canvas shows. It doesn't choose the theme." },
+                  "grid": { "type": "number", "minimum": 0 },
+                  "snap": { "type": "boolean" }
                 }
               },
               "assets": {

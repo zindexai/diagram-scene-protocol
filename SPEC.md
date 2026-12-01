@@ -48,6 +48,7 @@ Paths such as `/elements/0/layout` are JSON Pointers into a document. "Absent" m
 | `diagramFamily` | No | The kind of diagram (3.3). |
 | `layoutStrategy` | No | How to place nodes that have no position (3.4). |
 | `palette` | No | Colors for elements without their own (3.5). |
+| `theme` | No | The look the document is drawn in: `clean` (the default), `dark`, `blueprint` or `sketch` (3.5). |
 | `styles` | No | Named styles (3.5). |
 | `assets` | No | Images that `image` elements use (3.6). |
 | `constraints` | No | Spatial rules between elements (section 7). |
@@ -66,7 +67,7 @@ Most objects in the schemas reject properties they don't list. `metadata` and `e
 | `brief` | Up to 1,000 characters for the next editor: what the diagram shows, conventions to keep, decisions made. It belongs to the document, so each revision has its own. |
 | `lang` | The language the text is in: a BCP 47 language tag, such as `ja`, `ko`, `zh-Hans`, `zh-Hant` or `zh-HK`. When it names Chinese, Japanese or Korean, it decides the letterforms of Chinese characters; another language leaves them to the text, as without `lang`. |
 | `units` | `"px"`, the only unit. |
-| `canvas` | `width`, `height`, `background` (a CSS color), `grid` and `snap`. |
+| `canvas` | `width`, `height`, `background` (the canvas's CSS color, which doesn't choose the theme; 3.5), `grid` and `snap`. |
 | `viewport` | `originX`, `originY` and `zoom` (above 0). |
 | `defaults` | `fontFamily`, `fontSize`, `strokeWidth` and `router`. |
 | `metadata` | `createdBy`, `createdAt` and `updatedAt` (RFC 3339 date-times), `tags` and `provenance` (any object). |
@@ -145,7 +146,13 @@ The reference engine draws text in Inter for `fontFamily` `sans`, the default, a
 
 `styles` maps names (the characters an element ID allows) to style objects. A style name that an element uses MUST be in `styles`.
 
-`palette` sets colors for elements that don't set their own: `background`, `foreground` (the text of nodes and frames), `nodeFill`, `nodeStroke`, `edgeStroke`, `accentPrimary` (the `accentColor` of nodes that set none), `accentSecondary` (no effect: nothing draws a second accent yet), `mutedForeground` (no effect on an edge's label), `containerFill` and `containerStroke` (frames and groups). In the reference engine an element's style wins over the palette, and the palette wins over the drawing theme. The schema accepts other keys in `palette`, and implementations ignore them.
+`palette` sets colors for elements that don't set their own: `background`, `foreground` (the text of nodes and frames), `nodeFill`, `nodeStroke`, `edgeStroke`, `accentPrimary` (the `accentColor` of nodes that set none), `accentSecondary` (no effect: nothing draws a second accent yet), `mutedForeground` (no effect on an edge's label), `containerFill` and `containerStroke` (frames and groups). In the reference engine an element's style wins over the palette, and the palette wins over the theme's own colors, except a tier's tint in `dark` and `sketch` and the emphasis color. The schema accepts other keys in `palette`, and implementations ignore them.
+
+`theme` names the look the document is drawn in: `clean`, `dark`, `blueprint` or `sketch` (hand-drawn, in `dark`'s colors). Leaving it out means `clean`. A theme never changes the layout or a text size. The canvas is `palette.background`, else `scene.canvas.background`, else the theme's own, and neither color chooses the theme. In the reference engine:
+
+- Every drawing of a document uses its theme: its stored image, a preview and a diff.
+- Under `dark`, `blueprint` and `sketch`, a design made for a light canvas is adapted to read on the theme's canvas, keeping each hue. Any other design is drawn as written, except a frame or group, other than an `aws.*` or `gcp.*` preset, whose fill the theme's text reads on below 4.5:1 (https://zindex.ai/docs/reference/rendering/#adaptive-colors).
+- Under `clean`, a design made for a dark canvas gets the warning `DARK_DESIGN_ON_LIGHT_THEME`. To fix it, set `theme` to `dark`, or use light colors.
 
 ### 3.6 Assets
 
@@ -726,7 +733,8 @@ The reference engine refuses a resize it would undo. An unplaced node (6.4) gets
 | `title` | Replaces `scene.title`. |
 | `brief` | Replaces `scene.brief` (up to 1,000 characters); `null` removes it. |
 | `lang` | Replaces `scene.lang`; `null` removes it. |
-| `canvas` | Merged into `scene.canvas`: `width`, `height` and `background`. |
+| `theme` | Replaces `theme`: `clean`, `dark`, `blueprint` or `sketch`. `clean` removes it (3.5, 11); `null` is invalid. |
+| `canvas` | Merged into `scene.canvas`: `width`, `height`, `background`, `grid` and `snap`; a `background` of `null` removes it. Another key is invalid. |
 | `palette` | Merged into `palette`, color by color; `null` removes the palette. |
 | `styles` | Merged into `styles`: each named style given replaces the one with that name. |
 | `assets` | Merged into `assets`: each entry given replaces the one with that ID; `null` removes it. |
@@ -734,7 +742,7 @@ The reference engine refuses a resize it would undo. An unplaced node (6.4) gets
 | `diagramFamily` | Replaces `diagramFamily`; `null` removes it. |
 | `extensions` | Sets keys of the document's `extensions` (8), only `autonumber`, `showLifelineFeet`, `autoGroup` and `layoutHints`: each key given replaces its value whole, and `null` removes it. Every other key of the document's `extensions` stays as it is, and an envelope that names one is invalid. |
 
-A `layoutStrategy`, `diagramFamily` or `extensions.layoutHints` that differs from the current one, including its removal, lays the document out again as `autoLayout` without `elements` does (10.6), in the family the document has after the edit. Sending the current value again changes nothing.
+A `layoutStrategy`, `diagramFamily` or `extensions.layoutHints` that differs from the current one, including its removal, lays the document out again as `autoLayout` without `elements` does (10.6), in the family the document has after the edit. A new `theme` moves nothing. Sending the current value again changes nothing.
 
 ### 10.9 History
 
@@ -755,7 +763,7 @@ The reference engine stores documents with their defaults written in, and return
 - Edges get `edgeType` (`default`) and `waypoints` (`[]`). An arrowhead its `edgeType` (or the document's AWS or Google Cloud groups and icons) gives isn't stored, whether it was sent or not (5.3).
 - Frames get `containerType` (`generic`), and groups get `layout` with `padding` (0), `titleBar` (0) and `autoResize` (false). A frame sent without a `layout` stays without one. A document that carries `autoSize: "children"` on a frame's absolute `layout`, a value the schema doesn't list, is read as if that frame had none.
 - `scene` gets `units` (`px`), a `canvas` with `width`, `height`, `grid` (0) and `snap` (false), `viewport` (`originX` 0, `originY` 0, `zoom` 1), `defaults` and `metadata.tags`.
-- The document gets `styles` (`{}`), `assets` (`{}`), `constraints` (`[]`) and `extensions` (`{}`).
+- The document gets `styles` (`{}`), `assets` (`{}`), `constraints` (`[]`) and `extensions` (`{}`). A `theme` of `clean`, the default, is dropped, and `layoutStrategy`, `diagramFamily`, `palette` and `theme` written inside `scene` are moved to the top level; one set in both places keeps the top level's value.
 - ER columns written with `key` get `pk` or `fk` instead (5.2). In named styles, `color` becomes `textColor`.
 - `scene.lang` is in its canonical form: `zh-hant` becomes `zh-Hant`, and `JA` becomes `ja`.
 - `scene.extensions` and `computed` are dropped.

@@ -103,6 +103,10 @@
           "containerFill": { "type": "string", "description": "Default frame/group fill color" },
           "containerStroke": { "type": "string", "description": "Default frame/group border color" }
         }
+      },
+      "theme": {
+        "enum": ["clean", "dark", "blueprint", "sketch"],
+        "description": "The look the diagram is drawn in: clean (dark lines and text on white), dark, blueprint (light lines on navy) or sketch (hand-drawn, in the dark theme's colors). Leaving it out is clean. A theme never changes layout or text sizes. Colors you set win over the theme's: dark, blueprint and sketch adapt a design made for a light canvas to read on theirs, and draw any other as written, but for a frame too light for the theme's text."
       }
     },
     "$defs": {
@@ -232,7 +236,8 @@
             "$ref": "#/$defs/nonNegativeNumber"
           },
           "background": {
-            "$ref": "#/$defs/color"
+            "$ref": "#/$defs/color",
+            "description": "Canvas color, painted as written; palette.background wins over it. Under dark, blueprint and sketch a canvas set light is adapted with the design's other colors. It doesn't choose the theme: for a dark diagram, set theme to dark."
           },
           "grid": {
             "$ref": "#/$defs/nonNegativeNumber",
