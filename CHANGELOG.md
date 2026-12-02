@@ -2,6 +2,12 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v11.1.0
+
+Changed: the reference engine saves a `<br>`, `<br/>` or `<br />` (in any case, or `</br>`) as `\n` in a node's or edge's `label`, an edge's `stepText`, a frame's or group's `title` and a text element's `text` (5.2, 5.3, 5.5, 5.6, 11). The spaces and tabs beside the tag, and one newline right after it, are dropped. The stored text and the drawing agree, and a saved version keeps what it was saved with. Before, the tag was drawn as its characters. No other tag, entity or Markdown changes, a `fragment` frame's title and guards stay as written because each is drawn on one row (5.5), and so do ER column names and types and `scene`'s `title`, `description` and `brief`. A label can no longer show the characters `<br>`.
+
+Added: the reference service's `info` note `LABEL_BREAK_TAG_CONVERTED`, which a save returns once, naming up to three of the elements it converted (9.3).
+
 ## v11.0.0
 
 Added: `theme`, a top-level field (3.1, 3.5), and `updateScene`'s `theme` (10.8): `clean`, `dark`, `blueprint` or `sketch`, the look every drawing of the document uses. Leaving it out means `clean`, and the reference engine stores `clean` as no `theme` (11). A `theme` written inside `scene` is moved to the top level (11). A new `theme` moves nothing.

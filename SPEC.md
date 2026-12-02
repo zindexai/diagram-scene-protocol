@@ -200,7 +200,7 @@ A node is a shape with a label. Required fields: `id`, `kind` and `nodeType`.
 |---|---|
 | `nodeType` | What the node is (below). |
 | `shape` | `rect`, `roundedRect`, `ellipse`, `diamond`, `cylinder`, `bucket`, `pill`, `hexagon`, `parallelogram`, `cloud`, `box3d`, `textBox`, `iconBox`, `document` (a box with a wavy bottom) or `subroutine` (a predefined process: a box with a line inside each side). Every shape is valid in every family. |
-| `label` | The text. `\n` starts a new line. |
+| `label` | The text. `\n` starts a new line, and a `<br>` is saved as one (11). |
 | `layout` | Position and size (section 6). |
 | `icon` | A `family:id` key, such as `lucide:database`, or an image as a `data:` URI. An image URL stays a link in the SVG that most viewers don't load, and PNGs leave it out. |
 | `textStyle` | `wrap` (`auto`, `none`, `word` or `character`), `align` (`left`, `center` or `right`) and `verticalAlign` (`top`, `middle` or `bottom`). |
@@ -249,13 +249,13 @@ An edge connects two elements. Required fields: `id`, `kind`, `from` and `to`.
 |---|---|
 | `from`, `to` | The two ends (below). |
 | `edgeType` | `default` when absent, or a family edge type (3.3). |
-| `label` | The text. `\n` starts a new line. |
+| `label` | The text. `\n` starts a new line, and a `<br>` is saved as one (11). |
 | `textStyle` | Optional. `wrap` alone: `auto`, `none`, `word` or `character`. Absent is `auto`. |
 | `endpoints` | `startArrow` and `endArrow`: `none`, `triangle`, `diamond`, `circle`, `bar`, `openTriangle`, `openCircle` or `cross` (an X on the line just short of the node). |
 | `router` | `straight` (one line between the nodes' centers, ending on each outline), `orthogonal` (right-angle segments routed round nodes), `curved` (one bowed arc between the nodes, ending on each outline) or `polyline` (drawn as `orthogonal`). `straight` and `curved` aren't routed round nodes; one that runs through a node gets the warning `EDGE_CROSSES_NODE`. Sequence messages ignore `router`. |
 | `waypoints` | Points (`x`, `y`) kept with the edge. |
 | `step` | Optional. A numbered step, an integer from 1 to 99. |
-| `stepText` | Optional. The edge's line in the step list. It needs `step`. |
+| `stepText` | Optional. The edge's line in the step list. It needs `step`. A `<br>` in it is saved as `\n` (11). |
 | `emphasis` | Optional. `true` marks the edge as part of the one path a reader should follow (below). `false` is the same as absent. |
 
 The reference engine wraps an edge's label that is wider than 200 px, counting 4 px of padding on each side. Its lines are at most that wide and break where a node's label breaks (5.2). A `\n` starts a line in every mode, and in every mode but `none` each line you write wraps by itself.
@@ -314,7 +314,7 @@ A frame is a container drawn with a title. Required fields: `id`, `kind`, and `c
 |---|---|
 | `children` | IDs of the elements inside the frame. |
 | `spans` | IDs of the nodes and frames a spanning frame is drawn round (below), at least one. |
-| `title` | The text drawn on the frame. |
+| `title` | The text drawn on the frame. A `\n` starts a new line, and a `<br>` is saved as one (11), except in a `fragment` frame's title, which is drawn on one row (8). |
 | `layout` | Optional. With one, the frame keeps that box, unless a member that grew or was pushed would cross its border (6.6). Without one, it fits around its members. |
 | `containerType` | `generic` when absent, or `pool`, `lane`, `subprocess`, `partition`, `package`, `boundary`, `fragment` or `layer`, or one of AWS's groups: `aws.cloud`, `aws.region`, `aws.az`, `aws.vpc`, `aws.subnet.public`, `aws.subnet.private`, `aws.securityGroup`, `aws.autoScalingGroup`, `aws.account` or `aws.corporateDataCenter`, or one of Google Cloud's: `gcp.cloud`, `gcp.project`, `gcp.region`, `gcp.vpc`, `gcp.zone`, `gcp.subnet`, `gcp.tier`, `gcp.instanceGroup` or `gcp.onPremises`. |
 | `icon` | Optional. An icon in the frame's header: a `family:id` key, or an image as a `data:` URI, as on a node. |
@@ -403,7 +403,7 @@ In a sequence diagram the reference engine draws a frame of any other `container
 
 ### 5.6 Text
 
-A text element is a block of text. Required fields: `id`, `kind`, `text` and `layout`. It can have a `textStyle`, as nodes do. When `textStyle` or one of its fields is absent, the text has `wrap: "none"`, `align: "left"` and `verticalAlign: "top"`.
+A text element is a block of text. Required fields: `id`, `kind`, `text` and `layout`. A `\n` in `text` starts a new line, and a `<br>` is saved as one (11). It can have a `textStyle`, as nodes do. When `textStyle` or one of its fields is absent, the text has `wrap: "none"`, `align: "left"` and `verticalAlign: "top"`.
 
 ### 5.7 Images
 
@@ -550,7 +550,7 @@ The reference engine reads these keys:
 | `sequence.note` | `anchor` | The participant ID the note sits over, or an array of two or more IDs it spans. Without one, the note is a remark on the message above it, and the reference engine draws it over that message's lifelines (the first message below it for a note above every message, every lifeline when there is no message) and warns (`FAMILY_SEQ_NOTE_INVALID_ANCHOR`). An anchor that names no participant that exists leaves the note undrawn. |
 | `sequence.note` | `side` | `left` or `right`, with a string `anchor` or none: the note sits beside that lifeline instead of over it, its near edge 25 px from the lifeline in the reference engine. Without an `anchor` it sits beside the leftmost (`left`) or rightmost (`right`) lifeline of the message it would go over (see `anchor`), or of every lifeline when the diagram has no message. With an array `anchor` the note is drawn over the lifelines, and the reference engine warns (`FAMILY_SEQ_NOTE_SIDE_IGNORED`). |
 | `fragment` frame | `operator` | The combined fragment's operator (5.5). |
-| `fragment` frame | `operands` | The operands after the first: an array of `{ "startsAt", "guard" }`, where `startsAt` is the ID of the message or note the operand starts at and `guard` is optional. Each draws a dashed line across the fragment above that row, with `[guard]` under it. The frame's `title` is the first operand's guard. |
+| `fragment` frame | `operands` | The operands after the first: an array of `{ "startsAt", "guard" }`, where `startsAt` is the ID of the message or note the operand starts at and `guard` is optional. Each draws a dashed line across the fragment above that row, with `[guard]` under it. The frame's `title` is the first operand's guard. A title and a guard are drawn on one row, so write each on one line, and a `<br>` in one is drawn as typed. |
 | `sequence.activation` | `startsAt`, `endsAt` | The IDs of the messages a bar runs between: it is drawn on the lifeline `startsAt` arrives at, from that message's arrow to `endsAt`'s, or one row tall without `endsAt`. |
 | Document | `layoutHints.primaryDirection` | `TB`, `BT`, `LR` or `RL`: the direction of an org chart's tree (`TB` when absent), and of the layered layout, where it wins over `layoutStrategy.direction` (3.4). |
 
@@ -765,6 +765,7 @@ The reference engine stores documents with their defaults written in, and return
 - `scene` gets `units` (`px`), a `canvas` with `width`, `height`, `grid` (0) and `snap` (false), `viewport` (`originX` 0, `originY` 0, `zoom` 1), `defaults` and `metadata.tags`.
 - The document gets `styles` (`{}`), `assets` (`{}`), `constraints` (`[]`) and `extensions` (`{}`). A `theme` of `clean`, the default, is dropped, and `layoutStrategy`, `diagramFamily`, `palette` and `theme` written inside `scene` are moved to the top level; one set in both places keeps the top level's value.
 - ER columns written with `key` get `pk` or `fk` instead (5.2). In named styles, `color` becomes `textColor`.
+- A `<br>`, `<br/>` or `<br />` (in any case, or `</br>`) in a node's or edge's `label`, an edge's `stepText`, a frame's or group's `title` or a text element's `text` is saved as `\n`, and the spaces and tabs beside it, and one newline right after it, are dropped. No other tag, entity or Markdown changes, and a backslash and an n written as two characters stays. A `fragment` frame's `title` and guards, ER column names and types, and `scene`'s `title`, `description` and `brief` are kept as written.
 - `scene.lang` is in its canonical form: `zh-hant` becomes `zh-Hant`, and `JA` becomes `ja`.
 - `scene.extensions` and `computed` are dropped.
 

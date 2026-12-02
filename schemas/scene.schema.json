@@ -549,7 +549,7 @@
           },
           "guard": {
             "type": "string",
-            "description": "The operand's guard, drawn in brackets after its divider."
+            "description": "The operand's guard, drawn in brackets after its divider. Keep it to one line: a fragment draws its guards on one row, and a `<br>` in one is drawn as typed."
           }
         }
       },
@@ -723,7 +723,8 @@
                 "$ref": "#/$defs/shape"
               },
               "label": {
-                "type": "string"
+                "type": "string",
+                "description": "The node's text. `\\n` starts a new line. A `<br>`, `<br/>` or `<br />` is saved as `\\n`; any other tag, entity or Markdown is drawn as typed."
               },
               "layout": {
                 "$ref": "#/$defs/layout",
@@ -832,7 +833,7 @@
               },
               "label": {
                 "type": "string",
-                "description": "Edge label text, centered on its line. A label wider than 200 px (its text and 4 px of padding each side) wraps onto lines of at most that width; textStyle.wrap 'none' keeps each line as written. A label with no clean place beside its line wraps narrower than that, as the wrap field says. Break a line yourself with \\n: each line you write wraps by itself. In flowchart, workflow and uiflow diagrams, a label with a balanced [...] or a ' / ' follows the state-machine convention 'EVENT [guard] / action'. Its event is drawn at 12px, its guard at 10px muted and its action at 10px muted italic. Every other diagram draws a label as plain text, a sequence diagram and one with no diagramFamily included. A convention label too wide for one line breaks between its parts first: the event, then the guard and action together if they fit, else each on its own line. Multi-line labels (containing \\n) skip the convention parse."
+                "description": "Edge label text, centered on its line. A label wider than 200 px (its text and 4 px of padding each side) wraps onto lines of at most that width; textStyle.wrap 'none' keeps each line as written. A label with no clean place beside its line wraps narrower than that, as the wrap field says. Break a line yourself with \\n (a `<br>`, `<br/>` or `<br />` is saved as \\n): each line you write wraps by itself. In flowchart, workflow and uiflow diagrams, a label with a balanced [...] or a ' / ' follows the state-machine convention 'EVENT [guard] / action'. Its event is drawn at 12px, its guard at 10px muted and its action at 10px muted italic. Every other diagram draws a label as plain text, a sequence diagram and one with no diagramFamily included. A convention label too wide for one line breaks between its parts first: the event, then the guard and action together if they fit, else each on its own line. Multi-line labels (containing \\n) skip the convention parse."
               },
               "textStyle": {
                 "$ref": "#/$defs/edgeTextStyle"
@@ -862,7 +863,7 @@
               },
               "stepText": {
                 "type": "string",
-                "description": "This edge's line in the step list drawn right of the diagram: steps in number order, each edge's text under its step's badge. Needs step, and is held to the label's length limit. A step whose edges have no stepText has no entry; with no stepText at all there is no list."
+                "description": "This edge's line in the step list drawn right of the diagram: steps in number order, each edge's text under its step's badge. Needs step, and is held to the label's length limit. A step whose edges have no stepText has no entry; with no stepText at all there is no list. A `<br>`, `<br/>` or `<br />` is saved as `\\n`."
               },
               "emphasis": {
                 "type": "boolean",
@@ -942,7 +943,8 @@
                 "const": "frame"
               },
               "title": {
-                "type": "string"
+                "type": "string",
+                "description": "The frame's title, drawn on it. `\\n` starts a new line, and a `<br>`, `<br/>` or `<br />` is saved as `\\n`, except in a sequence fragment's title, which is one line, as its guards are. Any other tag, entity or Markdown is drawn as typed."
               },
               "icon": {
                 "type": "string",
@@ -1030,7 +1032,8 @@
                 "const": "text"
               },
               "text": {
-                "type": "string"
+                "type": "string",
+                "description": "The text. `\\n` starts a new line. A `<br>`, `<br/>` or `<br />` is saved as `\\n`; any other tag, entity or Markdown is drawn as typed."
               },
               "layout": {
                 "$ref": "#/$defs/layout"

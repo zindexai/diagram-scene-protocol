@@ -70,7 +70,7 @@
           },
           "guard": {
             "type": "string",
-            "description": "The operand's guard, drawn in brackets after its divider."
+            "description": "The operand's guard, drawn in brackets after its divider. Keep it to one line: a fragment draws its guards on one row, and a `<br>` in one is drawn as typed."
           }
         }
       },
@@ -1043,7 +1043,8 @@
                 "$ref": "#/$defs/shape"
               },
               "label": {
-                "type": "string"
+                "type": "string",
+                "description": "The node's text. `\\n` starts a new line. A `<br>`, `<br/>` or `<br />` is saved as `\\n`; any other tag, entity or Markdown is drawn as typed."
               },
               "layout": {
                 "$ref": "#/$defs/layout"
@@ -1137,7 +1138,8 @@
                 "$ref": "#/$defs/shape"
               },
               "label": {
-                "type": "string"
+                "type": "string",
+                "description": "The node's new text. `\\n` starts a new line. A `<br>`, `<br/>` or `<br />` is saved as `\\n`; any other tag, entity or Markdown is drawn as typed."
               },
               "layout": {
                 "$ref": "#/$defs/layout"
@@ -1257,7 +1259,8 @@
                 "$ref": "#/$defs/router"
               },
               "label": {
-                "type": "string"
+                "type": "string",
+                "description": "The edge's text. `\\n` starts a new line. A `<br>`, `<br/>` or `<br />` is saved as `\\n`; any other tag, entity or Markdown is drawn as typed."
               },
               "endpoints": {
                 "$ref": "#/$defs/edgeEndpoints"
@@ -1281,7 +1284,7 @@
               },
               "stepText": {
                 "type": "string",
-                "description": "This edge's line in the step list drawn right of the diagram. Needs step."
+                "description": "This edge's line in the step list drawn right of the diagram. Needs step. A `<br>`, `<br/>` or `<br />` is saved as `\\n`."
               },
               "textStyle": {
                 "$ref": "#/$defs/edgeTextStyle"
@@ -1350,7 +1353,8 @@
                 "$ref": "#/$defs/router"
               },
               "label": {
-                "type": "string"
+                "type": "string",
+                "description": "The edge's new text. `\\n` starts a new line. A `<br>`, `<br/>` or `<br />` is saved as `\\n`; any other tag, entity or Markdown is drawn as typed."
               },
               "endpoints": {
                 "$ref": "#/$defs/edgeEndpoints"
@@ -1375,7 +1379,7 @@
               },
               "stepText": {
                 "type": ["string", "null"],
-                "description": "This edge's line in the step list, as on createEdge; null removes it."
+                "description": "This edge's line in the step list, as on createEdge; null removes it. A `<br>`, `<br/>` or `<br />` is saved as `\\n`."
               },
               "textStyle": {
                 "$ref": "#/$defs/edgeTextStyle",
@@ -1534,7 +1538,8 @@
                 "description": "Element style: either a named-style string key (resolved against scene.styles) or an inline StyleValue object"
               },
               "title": {
-                "type": "string"
+                "type": "string",
+                "description": "The frame's title, drawn on it. `\\n` starts a new line, and a `<br>`, `<br/>` or `<br />` is saved as `\\n`, except in a sequence fragment's title, which is one line, as its guards are. Any other tag, entity or Markdown is drawn as typed."
               },
               "icon": {
                 "type": "string",
@@ -1584,7 +1589,7 @@
               "id": { "$ref": "#/$defs/id" },
               "title": {
                 "type": "string",
-                "description": "The frame's new title."
+                "description": "The frame's new title. `\\n` starts a new line, and a `<br>`, `<br/>` or `<br />` is saved as `\\n`, except in a sequence fragment's title, which is one line."
               },
               "style": {
                 "oneOf": [
@@ -1637,7 +1642,10 @@
             "properties": {
               "op": { "const": "createText" },
               "id": { "$ref": "#/$defs/id" },
-              "text": { "type": "string" },
+              "text": {
+                "type": "string",
+                "description": "The text. `\\n` starts a new line. A `<br>`, `<br/>` or `<br />` is saved as `\\n`; any other tag, entity or Markdown is drawn as typed."
+              },
               "layout": { "$ref": "#/$defs/layout" },
               "textStyle": {
                 "$ref": "#/$defs/textStyle",
@@ -1800,7 +1808,8 @@
                 "$ref": "#/$defs/id"
               },
               "text": {
-                "type": "string"
+                "type": "string",
+                "description": "The new label of a node or an edge, or the new text of a text element. `\\n` starts a new line, and a `<br>`, `<br/>` or `<br />` is saved as `\\n`; any other tag, entity or Markdown is drawn as typed."
               },
               "textStyle": {
                 "$ref": "#/$defs/textStyle"
