@@ -2,6 +2,12 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v11.4.0
+
+Added: the reference engine's warning `EDGE_LABEL_OVER_NODE`, for an edge label whose text lies over a node (5.3). It names up to three of the nodes, once per edge.
+
+Changed: where a document's nodes keep their positions, an edge label that has no clear place on its line at any width stands beside the two nodes the line joins, level with the line, when the line is one horizontal or vertical straight run (5.3). A thin dashed line ties it to the edge. The reference engine moves no node for a label. A new layout of a layered document, a bent, diagonal or curved line and a self-loop place labels as before. No input field or value changed.
+
 ## v11.1.0
 
 Changed: the reference engine saves a `<br>`, `<br/>` or `<br />` (in any case, or `</br>`) as `\n` in a node's or edge's `label`, an edge's `stepText`, a frame's or group's `title` and a text element's `text` (5.2, 5.3, 5.5, 5.6, 11). The spaces and tabs beside the tag, and one newline right after it, are dropped. The stored text and the drawing agree, and a saved version keeps what it was saved with. Before, the tag was drawn as its characters. No other tag, entity or Markdown changes, a `fragment` frame's title and guards stay as written because each is drawn on one row (5.5), and so do ER column names and types and `scene`'s `title`, `description` and `brief`. A label can no longer show the characters `<br>`.
