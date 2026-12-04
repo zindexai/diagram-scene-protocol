@@ -260,7 +260,7 @@ An edge connects two elements. Required fields: `id`, `kind`, `from` and `to`.
 
 The reference engine wraps an edge's label that is wider than 200 px, counting 4 px of padding on each side. Its lines are at most that wide and break where a node's label breaks (5.2). A `\n` starts a line in every mode, and in every mode but `none` each line you write wraps by itself.
 
-`auto` and `word` keep a piece wider than the line whole. `character` also breaks it between its characters. `none` keeps each line as written, however wide. A label that fits is drawn as written. Where the engine finds no clean place for a label beside its line, it wraps the label narrower, in at most three lines (or the lines written, if more), at the widest width that has one. `none`, a sequence message's label and a label that can't break keep their lines. Where the nodes keep their positions and no width gives a label on a horizontal or vertical straight line a clean place, the reference engine stands it beside the two nodes the line joins, level with the line, and draws a thin dashed line from it to its line. It moves no node for a label, and a label whose text lies over a node gets the warning `EDGE_LABEL_OVER_NODE`. The 200 px isn't a field, and an edge's `textStyle` takes no `align` or `verticalAlign`: a label is centered on its line.
+`auto` and `word` keep a piece wider than the line whole. `character` also breaks it between its characters. `none` keeps each line as written, however wide. A label that fits is drawn as written. Where the engine finds no clean place for a label beside its line, it wraps the label narrower, in at most three lines (or the lines written, if more), at the widest width that has one. `none`, a sequence message's label and a label that can't break keep their lines. Where the nodes keep their positions and no width gives a label on a horizontal or vertical straight line a clean place, the reference engine stands it beside the two nodes the line joins, level with the line, and draws a thin dashed line from it to its line. It moves a node for a label only when an edit asks for the room (6.4), and a label whose text lies over a node gets the warning `EDGE_LABEL_OVER_NODE`. The 200 px isn't a field, and an edge's `textStyle` takes no `align` or `verticalAlign`: a label is centered on its line.
 
 In a Google Cloud diagram the reference engine arranges, a label also wraps where its place would break the label floor (5.5).
 
@@ -462,6 +462,7 @@ When it stores the document, it writes each box it chose into the node's `layout
 - an operation moves it (`updateNode` with a new `layout`, `moveElement`, `resizeElement`, `autoLayout`, `addConstraint` with an `order` constraint, `updateScene` with a new `layoutStrategy` or `diagramFamily`, or `restoreRevision`);
 - an edit changes what it shows, or a node that grows pushes it (6.5);
 - a node an edit adds needs room: for its edge label, its column and what lies past it move along the flow; in a pool, a new task grows its lane or opens a column (6.6);
+- an edit adds a line between two placed nodes, or changes what a placed line's label needs, or `autoLayout` lists the line's ID in `elements`, and the label has no room on its line: the nodes past the line's two nodes move (below);
 - in a flowchart, nodes an edit inserts between two placed nodes go on the first one's line, and what lies past them moves along the flow; not a new node on a decision's exit labeled with a negative answer, such as `no`, which goes beside its decision, nor in a flowchart with a frame laid out with its members;
 - in the layered layout (3.4), outside AWS's and Google's arrangements and a stack of layers (5.5), a node an edit adds to a crowded frame without a `layout` grows the frame, and what lies past the frame moves across the flow (6.6);
 - in a stack of layers (5.5), a layer grows for a card an edit adds to it or moves into it, or an edit adds a layer, and what lies after it moves along by the growth; the card stands in that layer's row;
@@ -477,6 +478,16 @@ When it stores the document, it writes each box it chose into the node's `layout
 - an edit changes its frame, as when it moves a task to another lane (6.6).
 
 In a Google Cloud diagram, an edit adds no row of a Region's cards, doesn't reorder them and doesn't arrange them by flow again; a layout of every node, such as `autoLayout` without `elements`, arranges them by flow again.
+
+Room for a label on an edit works as follows. An edit asks for the room when it adds a line between two nodes that already have a position, or changes what a placed line's label needs: its `label`, `textStyle`, `step`, `stepText`, `endpoints`, `edgeType`, `from` or `to`. Any other edit, such as a recolor or a move of another node, moves no node for a label. An edit that leaves a line alone doesn't repair its label: it stays until `autoLayout` lists the line.
+
+- The room opens only for a label with no clean place without the move: one that stands beside its nodes with a dashed line, or lies over a node (5.3). A label with a clean place moves nothing.
+- The nodes whose center lies past the line's two nodes move along the direction the line runs, by the room the label lacks and no further, so rows and columns stay aligned. A frame with its own `layout` moves with its members or grows on its far side, and a frame fitted to its members follows them.
+- It applies in architecture, flowchart, workflow, entityRelationship and uiflow diagrams, and in diagrams without a family; not in AWS or Google Cloud, sequence, org chart or network diagrams. AWS and Google Cloud keep their own room rules (5.5).
+- It applies to a line whose two nodes face each other: one after the other along the flow, or side by side in one rank, with some overlap across the line. A line with a bend between its ends, the ends apart on both axes, keeps the place it has.
+- The reference engine declines, and moves nothing, in a document with pools, lanes or `layer` frames, when another node lies between the two ends, when the move would shift more than 40 nodes, and when the move would not give the label a clean place or would leave the picture worse: another label would lose its place, a new warning would appear, or a line would take a much longer way round.
+
+When it declines, the label keeps the place it has, and the reference service returns the `info` note `LABEL_ROOM_NOT_OPENED` for the line. An edit gets the note for those reasons. An `autoLayout` that lists the line gets one of three results: the room opens and the nodes move, nothing changes because the label has a clean place, or the note with its reason. The note also covers a line with a bend, no label, an end that isn't a placed node, a self-loop, and a layout the feature doesn't apply to.
 
 Sequence diagrams are the exception. The reference engine lays them out from their messages every time and writes nothing back, so their nodes stay at `x` 0, `y` 0.
 
@@ -637,7 +648,7 @@ An implementation applies the operations in order, each to the document that the
 |---|---|
 | A create operation's `id` isn't in use, by an element or by an element created earlier in the envelope. | `OP_ID_ALREADY_EXISTS` |
 | The element an update, delete, move, resize, style, text or ungroup operation names exists. So does each element `autoLayout` names, and, when the operation runs, the frame named by `frame` on `createNode`, `updateNode` and `createFrame`. | `OP_TARGET_NOT_FOUND` |
-| `updateNode` names a node, `updateEdge` an edge, `updateFrame` a frame, `ungroupElements` a group, `autoLayout` only nodes, and `frame` on `createNode`, `updateNode` and `createFrame` a frame. | `OP_TARGET_KIND_MISMATCH` |
+| `updateNode` names a node, `updateEdge` an edge, `updateFrame` a frame, `ungroupElements` a group, `autoLayout` only nodes and edges, and `frame` on `createNode`, `updateNode` and `createFrame` a frame. | `OP_TARGET_KIND_MISMATCH` |
 | The ends of `createEdge` and `updateEdge` name elements that exist or that the envelope creates. | `EDGE_ENDPOINT_ELEMENT_NOT_FOUND` |
 | The `children` of `groupElements` and `createFrame` name elements that exist or that the envelope creates. | `CHILD_ELEMENT_NOT_FOUND` |
 | The `spans` of `createFrame` and `updateFrame` name elements that exist or that the envelope creates. | `OP_TARGET_NOT_FOUND` |
@@ -711,9 +722,10 @@ The reference engine refuses a resize it would undo. An unplaced node (6.4) gets
 
 ### 10.6 Layout
 
-`autoLayout` has the implementation place nodes again, and stores where it puts them. Optional: `elements`, a list of node IDs.
+`autoLayout` has the implementation place nodes again, and stores where it puts them. Optional: `elements`, a list of node IDs and edge IDs.
 
 - With `elements`, the reference engine unplaces the listed nodes, by setting their positions to `x` 0, `y` 0 and keeping their sizes. The next layout places them next to their neighbors, around the other nodes, which stay where they are. A card of a stack of layers (5.5) is placed in its layer's row, not next to its neighbors.
+- A listed edge asks for room for its label, as 6.4 describes. A call can list several edges, and the same call again changes nothing. An ID that names a frame, a group, a text element, an image or a guide is an error.
 - Without `elements`, in the diagrams it lays out with its layered layout (3.4), the reference engine first drops the `layout` of every frame except pools, lanes and fragments, so that each fits around its members and is laid out with them. Then it unplaces every node except the members of frames that still have their own `layout`, at any depth, which keep their positions: pools, lanes and fragments, and in org charts and network diagrams, whose layouts place nodes without regard to frames, every frame. When no node keeps a position, the result is a fresh layout, and the canvas size is set to fit.
 
 `autoLayout` doesn't move nodes with a relative layout, and does nothing in a sequence diagram. When every node lands where it already was, the edit changes nothing (12.4).

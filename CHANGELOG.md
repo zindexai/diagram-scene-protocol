@@ -2,6 +2,14 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v11.7.0
+
+Added: `autoLayout`'s `elements` takes edge IDs as well as node IDs (10.6): an edge ID asks for room for that edge's label, and a frame, group, text, image or guide ID is still an error.
+
+Changed: when an edit adds a line between two placed nodes or changes what a placed line's label needs, or `autoLayout` lists the line, the reference engine moves the nodes past the line's two nodes just far enough for a label with no clean place to stand on its line (5.3, 6.4). Before, the reference engine moved no node for a label on an edit.
+
+Added: the reference service's `info` note `LABEL_ROOM_NOT_OPENED`, for a label that got no room. 6.4 says where the room opens and where it declines.
+
 ## v11.6.0
 
 Changed: when the reference engine places nodes, two nodes side by side in one rank (members of one `layer` frame, or tied by a `sameRank` order constraint) that a labeled line joins stand far enough apart for the label and the line's ends, so the label lies on its line and not over the nodes (3.4). A node that keeps its position never moves for a label, and two nodes with another between them, or in different frames, keep the spacing. No input field or value changed.
