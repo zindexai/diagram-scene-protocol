@@ -2,6 +2,10 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v11.6.0
+
+Changed: when the reference engine places nodes, two nodes side by side in one rank (members of one `layer` frame, or tied by a `sameRank` order constraint) that a labeled line joins stand far enough apart for the label and the line's ends, so the label lies on its line and not over the nodes (3.4). A node that keeps its position never moves for a label, and two nodes with another between them, or in different frames, keep the spacing. No input field or value changed.
+
 ## v11.4.0
 
 Added: the reference engine's warning `EDGE_LABEL_OVER_NODE`, for an edge label whose text lies over a node (5.3). It names up to three of the nodes, once per edge.
