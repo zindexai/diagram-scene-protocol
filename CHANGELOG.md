@@ -2,6 +2,10 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v11.9.0
+
+Changed: when an edit changes the content of a node (its `label`, `shape`, `nodeType`, `icon`, an entity's `columns`, its `textStyle`, or its `style`'s `fontSize` or `fontWeight`) or makes that node bigger, the reference engine asks for room for each labeled line at that node as it does for a line an edit adds, and moves the nodes past the line's two nodes just far enough for a label with no clean place to stand on its line (6.4). A label that keeps a clean place moves no node for the label, and a node that gets smaller costs no line its room. No input field or value changed.
+
 ## v11.8.0
 
 Changed: when an edit adds a node with lines to placed nodes, the reference engine stands it in a column (a row, when the flow runs top to bottom or bottom to top) and not in the space between two, and opens the column or gaps it needs (6.4). A pool or lane opens neither gap. No input field or value changed.
