@@ -453,7 +453,7 @@ A relatively placed element follows the element it names. The reference engine n
 
 A document stores where its nodes are. A node is placed when it has an absolute layout that isn't at exactly `x` 0, `y` 0 and whose `width` or `height` is above 0. Any other node with an absolute layout is unplaced, and a node with no `layout` counts as an absolute layout at `x` 0, `y` 0.
 
-The reference engine places each unplaced node when it lays the document out: around the placed nodes, which it doesn't move, or every node when none is placed.
+The reference engine places each unplaced node when it lays the document out: around the placed nodes, or every node when none is placed. It moves a placed node only in the cases listed below.
 
 When it lays out every node, it keeps the drawing clear of each text, image and frame that has its own absolute `layout`, except a frame's own members. Where the drawing would cover one, the engine moves the whole drawing right or down, by the least distance that leaves `nodeSpacing` between the drawing (frames fitted around its nodes included) and that element. A pool, a lane, a fragment and a cloud group the cloud layout arranges are part of the drawing, not obstacles. It doesn't move the drawing in a sequence diagram, in a diagram with a pool or lane that has a `layout` of its own, or when some nodes keep their positions.
 
@@ -462,8 +462,9 @@ When it stores the document, it writes each box it chose into the node's `layout
 - an operation moves it (`updateNode` with a new `layout`, `moveElement`, `resizeElement`, `autoLayout`, `addConstraint` with an `order` constraint, `updateScene` with a new `layoutStrategy` or `diagramFamily`, or `restoreRevision`);
 - an edit changes what it shows, or a node that grows pushes it (6.5);
 - a node an edit adds needs room: for its edge label, its column and what lies past it move along the flow; in a pool, a new task grows its lane or opens a column (6.6);
+- a node an edit adds with lines to placed nodes takes a column of its own between two placed columns, or opens both gaps of the column it joins for its labels, and what lies past it moves along the flow (below);
 - an edit adds a line between two placed nodes, or changes what a placed line's label needs, or `autoLayout` lists the line's ID in `elements`, and the label has no room on its line: the nodes past the line's two nodes move (below);
-- in a flowchart, nodes an edit inserts between two placed nodes go on the first one's line, and what lies past them moves along the flow; not a new node on a decision's exit labeled with a negative answer, such as `no`, which goes beside its decision, nor in a flowchart with a frame laid out with its members;
+- in a flowchart, nodes an edit inserts between two placed nodes go on the first one's line, and what lies past them moves along the flow; not a new node on a decision's exit labeled with a negative answer, such as `no`, which goes beside its decision; in a flowchart with a frame laid out with its members, the node takes a column of its own between the two instead (below);
 - in the layered layout (3.4), outside AWS's and Google's arrangements and a stack of layers (5.5), a node an edit adds to a crowded frame without a `layout` grows the frame, and what lies past the frame moves across the flow (6.6);
 - in a stack of layers (5.5), a layer grows for a card an edit adds to it or moves into it, or an edit adds a layer, and what lies after it moves along by the growth; the card stands in that layer's row;
 - in an AWS diagram, a node an edit adds grows its row or column, and a spanning frame an edit adds grows every zone for its header (5.5);
@@ -488,6 +489,15 @@ Room for a label on an edit works as follows. An edit asks for the room when it 
 - The reference engine declines, and moves nothing, in a document with pools, lanes or `layer` frames, when another node lies between the two ends, when the move would shift more than 40 nodes, and when the move would not give the label a clean place or would leave the picture worse: another label would lose its place, a new warning would appear, or a line would take a much longer way round.
 
 When it declines, the label keeps the place it has, and the reference service returns the `info` note `LABEL_ROOM_NOT_OPENED` for the line. An edit gets the note for those reasons. An `autoLayout` that lists the line gets one of three results: the room opens and the nodes move, nothing changes because the label has a clean place, or the note with its reason. The note also covers a line with a bend, no label, an end that isn't a placed node, a self-loop, and a layout the feature doesn't apply to.
+
+A node an edit adds with lines to placed nodes stands in a column (a row, when the flow runs top to bottom or bottom to top), never in the space between two columns. The reference engine does this in architecture, flowchart, workflow, entityRelationship and uiflow diagrams, and in diagrams without a family. It doesn't in AWS or Google Cloud, sequence, org chart or network diagrams, and a node `autoLayout` lists in `elements` doesn't get it: that node is placed among the others where they stand, since only a node an edit adds moves placed ones.
+
+- Fed by a node in one column and feeding a node in the next, it gets a column between them. What lies past it moves once along the flow, by the node's size plus the gaps its labels need. Nothing before it moves.
+- With lines to nodes in different columns, it stands after the latest column that feeds it and before the earliest column it feeds. Within that span it takes the existing column nearest the middle of the positions its lines would give it. Fed from two columns, it stands in the column past the later one. Feeding two columns, it stands in the column before the earlier one.
+- Joining a column whose gaps are too narrow for its labels on both sides, fed on one side and feeding on the other, it opens both gaps by moving what lies past each along the flow, never back. In a pool or lane it opens neither.
+- It isn't placed on a straight line saved between two nodes level with each other across its column (the same row, or the same column when the flow runs top to bottom or bottom to top): it stands just off the line, so the line needs no detour round it. A line that already bends isn't counted.
+- A node with one line stands in the column beside its neighbor. When its column has no free place near its neighbors, it takes the nearest free one, which can be past the nodes already there, so its lines can be longer than the gap between columns.
+- An edit that adds no node, such as a recolor, moves no node for a column.
 
 Sequence diagrams are the exception. The reference engine lays them out from their messages every time and writes nothing back, so their nodes stay at `x` 0, `y` 0.
 

@@ -2,6 +2,10 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v11.8.0
+
+Changed: when an edit adds a node with lines to placed nodes, the reference engine stands it in a column (a row, when the flow runs top to bottom or bottom to top) and not in the space between two, and opens the column or gaps it needs (6.4). A pool or lane opens neither gap. No input field or value changed.
+
 ## v11.7.0
 
 Added: `autoLayout`'s `elements` takes edge IDs as well as node IDs (10.6): an edge ID asks for room for that edge's label, and a frame, group, text, image or guide ID is still an error.
