@@ -39,7 +39,7 @@
       },
       "extensions": {
         "type": "object",
-        "description": "Reserved extension point for protocol additions. Recognized keys include `showLifelineFeet` and `autonumber` (sequence diagrams only) and `autoGroup` (architecture diagrams and diagrams without a family). updateScene sets these keys and `layoutHints`, and no others.",
+        "description": "Reserved extension point for protocol additions. Recognized keys include `showLifelineFeet` and `autonumber` (sequence diagrams only), `autoGroup` (architecture diagrams and diagrams without a family) and `layoutHints`. updateScene sets these keys and no others.",
         "additionalProperties": true,
         "default": {},
         "properties": {
@@ -66,6 +66,18 @@
             "type": "string",
             "enum": ["byNodeType"],
             "description": "Architecture diagrams and diagrams without a family only. When set, the engine synthesizes subtle background bands grouping nodes by their `nodeType` (e.g. one band for all `service` nodes, one for `database` nodes, one for `externalSystem` nodes). Each band is labeled with the pluralized type name (\"Services\", \"Databases\", \"External Systems\"). Skipped when the scene already authors frames containing the candidate nodes (no double-wrap), when all nodes share a single `nodeType` (trivial), or when the nodes of a type are scattered (a node of another type sits between two of them in a column) or placed so that their band would overlap a frame or another band. Opt-in only; omit the field to render with no banding (existing default)."
+          },
+          "layoutHints": {
+            "type": ["object", "null"],
+            "description": "Layout hints, of which primaryDirection is the only one. null is the same as leaving them out.",
+            "additionalProperties": false,
+            "properties": {
+              "primaryDirection": {
+                "type": "string",
+                "enum": ["TB", "BT", "LR", "RL"],
+                "description": "The direction of an org chart's tree (TB when absent) and of the layered layout: architecture, flowchart, workflow, entityRelationship and uiflow diagrams, and diagrams without a family. It wins over layoutStrategy.direction, but a pool's laneDirection can turn the flow. Network and sequence diagrams don't read it."
+              }
+            }
           }
         }
       },

@@ -2,6 +2,12 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v12.0.0
+
+Changed (breaking): the reference service refuses a node's non-empty `ports` and an edge end's `portId` with `SCHEMA_VALIDATION_ERROR`, naming the field and saying to place the end with its `anchor` (5.3). It used to drop them with the warning `PORTS_REMOVED`, which is gone. A node's `ports: []`, which every node stored before Zindex 7.0.0 carries, is still accepted and dropped.
+
+Changed (breaking): the scene schema declares `extensions.layoutHints` (8): an object or `null`, whose one key, `primaryDirection`, is `TB`, `BT`, `LR` or `RL`. A `layoutHints` with another key, or one that isn't an object, used to validate and be ignored; any other `primaryDirection` used to make the layout fail.
+
 ## v11.9.0
 
 Changed: when an edit changes the content of a node (its `label`, `shape`, `nodeType`, `icon`, an entity's `columns`, its `textStyle`, or its `style`'s `fontSize` or `fontWeight`) or makes that node bigger, the reference engine asks for room for each labeled line at that node as it does for a line an edit adds, and moves the nodes past the line's two nodes just far enough for a label with no clean place to stand on its line (6.4). A label that keeps a clean place moves no node for the label, and a node that gets smaller costs no line its room. No input field or value changed.

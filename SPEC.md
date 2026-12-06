@@ -558,7 +558,7 @@ An `order` constraint's `relation` says where `source` goes relative to `target`
 
 ## 8. Extensions and metadata
 
-`extensions` holds data the schemas don't define. The document, each element and each operation can carry an `extensions` object, and the operations envelope has one too. The reference engine keeps every key of a document's and its elements' `extensions`, including keys it doesn't know. An operation's `extensions` become the element's on `createNode`, `createEdge`, `createFrame`, `createText`, `createImage`, `groupElements`, `updateNode` and `updateEdge` (10.3, 10.4), and are ignored on the others.
+`extensions` holds data outside a document's or element's core fields. The schemas define the document keys this section lists and accept any other key. The document, each element and each operation can carry an `extensions` object, and the operations envelope has one too. The reference engine keeps every key of a document's and its elements' `extensions`, including keys it doesn't know. An operation's `extensions` become the element's on `createNode`, `createEdge`, `createFrame`, `createText`, `createImage`, `groupElements`, `updateNode` and `updateEdge` (10.3, 10.4), and are ignored on the others.
 
 The reference engine reads these keys:
 
@@ -573,7 +573,7 @@ The reference engine reads these keys:
 | `fragment` frame | `operator` | The combined fragment's operator (5.5). |
 | `fragment` frame | `operands` | The operands after the first: an array of `{ "startsAt", "guard" }`, where `startsAt` is the ID of the message or note the operand starts at and `guard` is optional. Each draws a dashed line across the fragment above that row, with `[guard]` under it. The frame's `title` is the first operand's guard. A title and a guard are drawn on one row, so write each on one line, and a `<br>` in one is drawn as typed. |
 | `sequence.activation` | `startsAt`, `endsAt` | The IDs of the messages a bar runs between: it is drawn on the lifeline `startsAt` arrives at, from that message's arrow to `endsAt`'s, or one row tall without `endsAt`. |
-| Document | `layoutHints.primaryDirection` | `TB`, `BT`, `LR` or `RL`: the direction of an org chart's tree (`TB` when absent), and of the layered layout, where it wins over `layoutStrategy.direction` (3.4). |
+| Document | `layoutHints.primaryDirection` | `TB`, `BT`, `LR` or `RL`: the direction of an org chart's tree (`TB` when absent), and of the layered layout, where it wins over `layoutStrategy.direction` (3.4). `layoutHints` is an object with this one key, or `null` for none; the schema refuses any other key or value. |
 
 `metadata` holds provenance and annotations: who made an element, from what. Implementations keep it and don't act on it.
 

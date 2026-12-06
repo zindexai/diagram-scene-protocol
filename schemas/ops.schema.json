@@ -2010,7 +2010,7 @@
                       "primaryDirection": {
                         "type": "string",
                         "enum": ["TB", "BT", "LR", "RL"],
-                        "description": "The direction of an org chart's tree (TB when absent), and of the layered layout, where it wins over layoutStrategy.direction. Other families' layouts don't read it."
+                        "description": "The direction of an org chart's tree (TB when absent) and of the layered layout: architecture, flowchart, workflow, entityRelationship and uiflow diagrams, and diagrams without a family. It wins over layoutStrategy.direction, but a pool's laneDirection can turn the flow. Network and sequence diagrams don't read it."
                       }
                     }
                   }
