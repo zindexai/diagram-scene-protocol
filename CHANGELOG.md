@@ -2,6 +2,14 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v12.2.0
+
+Added: `extensions.sequenceOffset` (8), a sequence diagram's drawing offset: `{ "x", "y" }`, two numbers from 0. The reference engine writes it the first time it lays out a sequence diagram that has a text or an image with an absolute `layout`, and draws every later layout with it as stored. The scene schema refuses a negative value, a missing key and any other key. `updateScene` can't set it, and `autoLayout` without `elements`, or an `updateScene` that changes `layoutStrategy`, `diagramFamily` or `extensions.layoutHints`, removes it so the next layout chooses it again (10.6).
+
+Changed: the reference engine moves a sequence diagram's whole drawing right or down, by the least distance that leaves 30 px, to clear a text or an image with an absolute `layout` (6.4). Before, the drawing stayed where its messages put it and the element was drawn over it. An operation that adds a participant, a message or a text moves nothing after that.
+
+Changed: a text, an image or any other element the engine doesn't lay out no longer lengthens a sequence diagram's lifelines (6.4). Before, one written below the last message ran every lifeline down to it.
+
 ## v12.0.0
 
 Changed (breaking): the reference service refuses a node's non-empty `ports` and an edge end's `portId` with `SCHEMA_VALIDATION_ERROR`, naming the field and saying to place the end with its `anchor` (5.3). It used to drop them with the warning `PORTS_REMOVED`, which is gone. A node's `ports: []`, which every node stored before Zindex 7.0.0 carries, is still accepted and dropped.

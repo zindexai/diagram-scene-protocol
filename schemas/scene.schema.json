@@ -39,7 +39,7 @@
       },
       "extensions": {
         "type": "object",
-        "description": "Reserved extension point for protocol additions. Recognized keys include `showLifelineFeet` and `autonumber` (sequence diagrams only), `autoGroup` (architecture diagrams and diagrams without a family) and `layoutHints`. updateScene sets these keys and no others.",
+        "description": "Reserved extension point for protocol additions. Recognized keys include `showLifelineFeet`, `autonumber` and `sequenceOffset` (sequence diagrams only), `autoGroup` (architecture diagrams and diagrams without a family) and `layoutHints`. updateScene sets `showLifelineFeet`, `autonumber`, `autoGroup` and `layoutHints` and no other key; the engine writes `sequenceOffset`.",
         "additionalProperties": true,
         "default": {},
         "properties": {
@@ -61,6 +61,27 @@
                 }
               }
             ]
+          },
+          "sequenceOffset": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y"
+            ],
+            "description": "Sequence diagrams only: how far the engine moved the whole drawing (heads, lifelines, foot bars, messages, notes, bars, fragments and boxes) right and down, in px, so that a text or an image written over it keeps 30 px clear. The engine writes it the first time it lays out a sequence diagram that has such a text or image (0 and 0 when the drawing already clears it). Every later layout draws with the stored value, so an edit that adds a participant, a message or a text moves nothing. A text or image written onto the drawing after that is not moved for and is drawn over it: autoLayout without `elements`, or an updateScene that changes `layoutStrategy`, `diagramFamily` or `extensions.layoutHints`, lays the diagram out again and chooses the offset again. updateScene does not set it; a document sent to create may carry it and is drawn with it as given.",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "description": "px right of where the messages put the drawing."
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "description": "px down from where the messages put the drawing."
+              }
+            }
           },
           "autoGroup": {
             "type": "string",
