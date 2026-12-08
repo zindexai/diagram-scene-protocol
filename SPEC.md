@@ -645,7 +645,7 @@ An edit is an operation envelope:
 | `sceneId` | Yes | The diagram's `scene.id`. |
 | `baseRevision` | Yes | The revision the edit was planned against (section 12). |
 | `ops` | Yes | The operations, applied in order. |
-| `message` | No | One line saying what the edit does, kept with the revision it makes. |
+| `message` | No | One line saying what the edit does, at most 500 characters, kept with the revision it makes. |
 | `requestId` | No | The client's ID for this edit, for safe retries: 1 to 255 printable ASCII characters, no spaces. |
 | `extensions` | No | An open object. |
 

@@ -2,6 +2,10 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.0.0
+
+Changed (breaking): the operations envelope's `message` in `ops.schema.json` takes at most 500 characters (10.1). Over REST, the reference service refuses a longer `message` on a save or an edit with `INVALID_REQUEST`, where it used to keep one of any length; its MCP tools already refused one. Versions saved before keep their messages.
+
 ## v12.2.0
 
 Added: `extensions.sequenceOffset` (8), a sequence diagram's drawing offset: `{ "x", "y" }`, two numbers from 0. The reference engine writes it the first time it lays out a sequence diagram that has a text or an image with an absolute `layout`, and draws every later layout with it as stored. The scene schema refuses a negative value, a missing key and any other key. `updateScene` can't set it, and `autoLayout` without `elements`, or an `updateScene` that changes `layoutStrategy`, `diagramFamily` or `extensions.layoutHints`, removes it so the next layout chooses it again (10.6).
