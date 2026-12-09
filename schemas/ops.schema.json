@@ -1024,7 +1024,8 @@
                 "type": "integer"
               },
               "locked": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Records who chose the position, true when the author did. Defaults to true when an absolute layout, or x and y, puts the node anywhere but x 0, y 0, and to false otherwise and in every sequence diagram. It doesn't keep the node in place: an operation, autoLayout or an edit that needs room can still move it."
               },
               "visible": {
                 "type": "boolean",
@@ -1119,7 +1120,8 @@
                 "type": "integer"
               },
               "locked": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Records who chose the position, true when the author did. With an absolute layout it defaults to true anywhere but x 0, y 0 and to false at it. In a sequence diagram, without layout, or with a relative layout, it stays as it is. It doesn't keep the node in place: an operation, autoLayout or an edit that needs room can still move it."
               },
               "visible": {
                 "type": "boolean",
@@ -1697,7 +1699,7 @@
         ]
       },
       "moveElementOp": {
-        "description": "Move an element by delta. Works on elements with an absolute layout, on frames and groups, whose members (nested ones included) move by the same delta, and on guides. A member the engine hasn't placed stays unplaced, and a frame without a layout fits its members where they now are. Refused for an edge and for a sequence diagram's nodes and frames (MOVE_NOT_SUPPORTED), and for an element with a relative layout (MOVE_NOT_ALLOWED_FOR_RELATIVE_LAYOUT: change its layout with updateNode).",
+        "description": "Move an element by delta. Works on elements with an absolute layout, on frames and groups, whose members (nested ones included) move by the same delta, and on guides. A member the engine hasn't placed stays unplaced, and a frame without a layout fits its members where they now are. Each node it moves is saved with locked true, or false when it lands at x 0, y 0. Refused for an edge and for a sequence diagram's nodes and frames (MOVE_NOT_SUPPORTED), and for an element with a relative layout (MOVE_NOT_ALLOWED_FOR_RELATIVE_LAYOUT: change its layout with updateNode).",
         "unevaluatedProperties": false,
         "allOf": [
           {
@@ -1876,7 +1878,7 @@
               },
               "elements": {
                 "$ref": "#/$defs/elementIdList",
-                "description": "Node IDs to place again, next to their neighbors and clear of the other nodes, which stay where they are, and edge IDs to open room for each edge's label: the nodes past the line's two nodes move just far enough that the label stands on its line, where the layout can (an info note, LABEL_ROOM_NOT_OPENED, says when it declines). A frame, group, text, image or guide ID is an error. A card of a stack of layers named here is placed again in its layer's row, not next to its neighbors. Leave it out to lay out every node, as on a new diagram, and size the canvas to fit: in architecture, flowchart, workflow, entityRelationship and uiflow diagrams and diagrams without a family, every frame but a pool, lane or fragment then drops its own layout and is laid out with its members, and the members of a frame that keeps its layout keep their positions. Name them here to place them again inside their frame."
+                "description": "Node IDs to place again, next to their neighbors and clear of the other nodes, which stay where they are, and edge IDs to open room for each edge's label: the nodes past the line's two nodes move just far enough that the label stands on its line, where the layout can (an info note, LABEL_ROOM_NOT_OPENED, says when it declines). A frame, group, text, image or guide ID is an error. A card of a stack of layers named here is placed again in its layer's row, not next to its neighbors. Leave it out to lay out every node, as on a new diagram, and size the canvas to fit: in architecture, flowchart, workflow, entityRelationship and uiflow diagrams and diagrams without a family, every frame but a pool, lane or fragment then drops its own layout and is laid out with its members, and the members of a frame that keeps its layout keep their positions. Name them here to place them again inside their frame. Each node placed again is saved with locked false."
               }
             }
           }

@@ -2,6 +2,10 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.2.0
+
+Changed: on a node, `locked` (5.1) records who chose the position. The reference service sets it to `true` when an operation gives the node an absolute layout anywhere but `x` 0, `y` 0, including every node `moveElement` moves, and when a created document gives it a placed absolute layout. It sets it to `false` when a layout sits at `x` 0, `y` 0, and when `autoLayout`, an `order` constraint or a new layout setting places the node again. A value an operation names is kept until one of those places the node again. The reference engine places, moves and draws a node the same whatever its `locked`, so no placement, move or drawing changes. An edit that changed nothing before can now save a version, when it sets or clears `locked`. No input field or value changed.
+
 ## v13.0.0
 
 Changed (breaking): the operations envelope's `message` in `ops.schema.json` takes at most 500 characters (10.1). Over REST, the reference service refuses a longer `message` on a save or an edit with `INVALID_REQUEST`, where it used to keep one of any length; its MCP tools already refused one. Versions saved before keep their messages.

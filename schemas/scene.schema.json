@@ -377,7 +377,7 @@
           "locked": {
             "type": "boolean",
             "default": false,
-            "description": "Kept with the element. The reference engine edits and draws an element whatever its value."
+            "description": "Kept with the element. The reference engine places, moves, edits and draws an element the same whatever its value, so a node with locked true still changes under operations and autoLayout. On a node the reference service (the hosted API) also records who chose the position: true when an operation gives it an absolute layout anywhere but x 0, y 0, or a created scene gives it a placed absolute layout. It sets false when the engine places the node, a layout at x 0, y 0 leaves the placing to the engine, or autoLayout, an order constraint or a changed layoutStrategy, diagramFamily or layoutHints places it again. A node the engine moves to make room keeps its value, and a version saved before this was recorded shows false on every node whose author sent no value. A value you send is kept. A sequence diagram's nodes and every other kind of element keep the value as written, with no effect."
           },
           "visible": {
             "type": "boolean",

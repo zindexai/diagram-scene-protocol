@@ -190,7 +190,7 @@ When `zIndex` is absent, the reference engine assigns one by kind, counting up i
 
 `visible: false` hides an element. The reference engine still lays it out, so it keeps its space, but doesn't draw it, or any edge with an end at it. A hidden frame hides only its box and title, and a hidden group only its SVG `<title>` (5.4), not their members.
 
-The reference engine keeps `locked` but doesn't act on it: it edits and draws an element whatever its value.
+The reference engine places, moves, edits and draws an element the same whatever its `locked`, so a node with `locked: true` still changes under operations and `autoLayout`. On a node, the reference service also records who chose the position. It sets `true` when an operation gives the node an absolute layout anywhere but `x` 0, `y` 0, or a created document gives it a placed absolute layout. It sets `false` when a layout at `x` 0, `y` 0, `autoLayout`, an `order` constraint or a new layout setting leaves the placing to the engine. A node the engine moves to make room keeps its value, and a document saved before this was recorded has `false` on every node whose author sent no value. A value an operation or a created document names is kept until one of those places the node again. A sequence diagram's nodes and every other kind of element keep the value as written, with no effect.
 
 ### 5.2 Nodes
 
@@ -727,7 +727,7 @@ The members of a deleted group or frame stay; the members of a deleted `fragment
 
 ### 10.5 Moving and resizing
 
-`moveElement` moves an element by `delta` (`dx`, `dy`). Required: `id` and `delta`. It works on elements with an absolute layout, on frames and groups, and on guides, which move along the axis they mark. Moving a frame or a group moves its members by the same delta, and the members of frames and groups inside it. A member that is unplaced (6.4) stays unplaced, and a frame without a `layout` fits around its members where they are now. An edge MUST NOT be moved, nor an element with a relative layout. The reference engine also refuses a sequence diagram's nodes and frames, which it lays out from the messages (`MOVE_NOT_SUPPORTED`).
+`moveElement` moves an element by `delta` (`dx`, `dy`). Required: `id` and `delta`. It works on elements with an absolute layout, on frames and groups, and on guides, which move along the axis they mark. Moving a frame or a group moves its members by the same delta, and the members of frames and groups inside it. A member that is unplaced (6.4) stays unplaced, and a frame without a `layout` fits around its members where they are now. Each node it moves is stored with `locked: true` (5.1), or `locked: false` where it lands at `x` 0, `y` 0. An edge MUST NOT be moved, nor an element with a relative layout. The reference engine also refuses a sequence diagram's nodes and frames, which it lays out from the messages (`MOVE_NOT_SUPPORTED`).
 
 `resizeElement` gives a node, frame, image or text element a new `size` (`width`, `height`). Required: `id` and `size`. Optional: `anchor`, a side (`top`, `right`, `bottom` or `left`) that stays put: the element grows or shrinks away from that side and stays centered along it. Without `anchor`, the top-left corner stays put. The `size` is a minimum for a node, as in 6.5: one whose content needs more is drawn bigger, and the reference engine stores the size it draws, except for the nodes 6.5 lists. A placed node made bigger pushes the nodes in its way, keeping the gap they had, at most the node spacing (6.5); a smaller one pulls nothing back. Resizing a frame without a `layout` gives it one: the box it was last drawn with, at the new size. Resizing an element with a relative layout sets its `preferredSize` and keeps its placement, and takes no `anchor`.
 
@@ -741,7 +741,7 @@ The reference engine refuses a resize it would undo. An unplaced node (6.4) gets
 - A listed edge asks for room for its label, as 6.4 describes. A call can list several edges, and the same call again changes nothing. An ID that names a frame, a group, a text element, an image or a guide is an error.
 - Without `elements`, in the diagrams it lays out with its layered layout (3.4), the reference engine first drops the `layout` of every frame except pools, lanes and fragments, so that each fits around its members and is laid out with them. Then it unplaces every node except the members of frames that still have their own `layout`, at any depth, which keep their positions: pools, lanes and fragments, and in org charts and network diagrams, whose layouts place nodes without regard to frames, every frame. When no node keeps a position, the result is a fresh layout, and the canvas size is set to fit.
 
-`autoLayout` doesn't move nodes with a relative layout. In a sequence diagram it places no node, and without `elements` it removes the stored `extensions.sequenceOffset`, as does `updateScene` with a new `layoutStrategy`, `diagramFamily` or `extensions.layoutHints`, so the next layout chooses it again (6.4). When every node lands where it already was, and the offset comes out the same, the edit changes nothing (12.4).
+`autoLayout` doesn't move nodes with a relative layout. In a sequence diagram it places no node, and without `elements` it removes the stored `extensions.sequenceOffset`, as does `updateScene` with a new `layoutStrategy`, `diagramFamily` or `extensions.layoutHints`, so the next layout chooses it again (6.4). Each node it places again is stored with `locked: false` (5.1). When every node lands where it already was, none that it places again has `locked: true`, and the offset comes out the same, the edit changes nothing (12.4).
 
 ### 10.7 Constraints
 
@@ -824,7 +824,7 @@ An edit that made no revision records nothing, so its `requestId` stays free.
 
 ### 12.4 Edits that change nothing
 
-An edit whose result has the same content as its base revision makes no revision. It succeeds and returns the current revision. In the reference engine this covers edits that set fields to the values they have, an `autoLayout` that places every node where it was, and a restore of the current content.
+An edit whose result has the same content as its base revision makes no revision. It succeeds and returns the current revision. In the reference engine this covers edits that set fields to the values they have, an `autoLayout` that places every node where it was, and a restore of the current content. An edit that changes a node's `locked` makes a revision even when nothing else changes (5.1, 10.6).
 
 Two documents have the same content when their stored forms (section 11), without `computed`, have the same canonical JSON under [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785). The reference engine compares the SHA-256 hashes of those canonical forms.
 
