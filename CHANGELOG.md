@@ -2,6 +2,12 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.3.0
+
+Added: the reference service's warning `TEXT_WRAP_IGNORED` (5.2), for `textStyle.wrap` set to `word` or `character` on a node that draws its own text: a UI flow screen or modal, an ER table with columns, a sequence participant, activation or note, a BPMN event or gateway, a UI flow entry or exit point and a Google Cloud product card. It comes once for each of those kinds, naming up to three of the nodes. `auto` and `none` draw no warning, and an org chart card never gets one, since it wraps.
+
+Changed: the reference engine draws every line of an `org.person` or `org.role` label, the first as the name and each later one as title text, and keeps the card at most 250 px wide, wrapping a longer line inside it and growing the card taller (5.2). `textStyle.wrap` sets the limit: `auto`, the default, lets a wider `layout` raise it; `word` takes the `layout` width, 180 px at least; `character` also breaks a piece wider than the card; `none` keeps every line as written and the card as wide as the longest. Before, a card drew the first two lines of its label at the width of the longest, and `wrap` changed nothing on it. A stored card keeps its size, unless its label has more lines than its stored height holds, when it is drawn taller, and a card that `autoLayout` places again is sized afresh, so one stored wider than 250 px wraps at 250 under `auto`; `word` and `character` keep the width they state as the limit. A saved version's image doesn't change.
+
 ## v13.2.3
 
 Changed: the description of `extensions.autoGroup` (8), in the scene and operations schemas and in the extensions table, says which nodes get a band: each `nodeType` with two or more nodes, none when fewer than two types have that many, nodes inside the document's own frames left out, and no band when AWS or Google Cloud groups arrange the diagram. It used to say a band went behind each set of nodes of one type, and that only a scene whose nodes all share a type was skipped. What the reference engine draws is unchanged.
