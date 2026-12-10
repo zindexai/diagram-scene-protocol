@@ -2,6 +2,12 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.2.3
+
+Changed: the description of `extensions.autoGroup` (8), in the scene and operations schemas and in the extensions table, says which nodes get a band: each `nodeType` with two or more nodes, none when fewer than two types have that many, nodes inside the document's own frames left out, and no band when AWS or Google Cloud groups arrange the diagram. It used to say a band went behind each set of nodes of one type, and that only a scene whose nodes all share a type was skipped. What the reference engine draws is unchanged.
+
+Changed: an edge end's description in the scene schema says it names a node or a frame (5.3). A group is still valid, but has no box, so the reference engine draws no edge with an end at one; the description used to call a group a useful target. The spec now says so for an edge's end (5.3), for an element placed `inside` a group (6.3), and for `contain` on a frame the reference engine fits around its children (7).
+
 ## v13.2.0
 
 Changed: on a node, `locked` (5.1) records who chose the position. The reference service sets it to `true` when an operation gives the node an absolute layout anywhere but `x` 0, `y` 0, including every node `moveElement` moves, and when a created document gives it a placed absolute layout. It sets it to `false` when a layout sits at `x` 0, `y` 0, and when `autoLayout`, an `order` constraint or a new layout setting places the node again. A value an operation names is kept until one of those places the node again. The reference engine places, moves and draws a node the same whatever its `locked`, so no placement, move or drawing changes. An edit that changed nothing before can now save a version, when it sets or clears `locked`. No input field or value changed.

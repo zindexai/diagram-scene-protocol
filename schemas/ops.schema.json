@@ -2003,7 +2003,7 @@
                   "autoGroup": {
                     "type": ["string", "null"],
                     "enum": ["byNodeType", null],
-                    "description": "Architecture diagrams and diagrams without a family only: byNodeType draws a band behind each set of nodes of one nodeType, as the document's extensions.autoGroup; null removes it."
+                    "description": "Architecture diagrams and diagrams without a family only: byNodeType draws a band behind the nodes of each nodeType that has two or more, as the document's extensions.autoGroup; null removes it."
                   },
                   "layoutHints": {
                     "type": ["object", "null"],
