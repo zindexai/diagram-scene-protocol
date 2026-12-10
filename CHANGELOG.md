@@ -2,6 +2,10 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.4.0
+
+Changed: the reference engine stands a wide org chart team's reports that have no reports of their own in two columns on a spine, a block (3.4). In a tree that runs top to bottom or bottom to top, a manager whose row of reports would run wider than 1,200 px gives those reports, at least three, to the block, which stands where the first of them stood: row by row in the order their nodes are written, the first on the left and the second on the right, each column 24 px off the spine and the rows 20 px apart. The manager's line runs down the spine and enters each card by the face that looks at it. A report that has reports stays in the row, and a tree that runs left to right or right to left stacks nothing. Before, a manager's reports always stood in one row, however wide. A document laid out again keeps every placed card, a report added under a stored block takes the next free slot, and a row an edit makes wide isn't stacked until a layout of every node. Reports an author placed in the block's shape get the same lines, so such a document drawn again can show a changed line though no card moves. No input field or value changed.
+
 ## v13.3.0
 
 Added: the reference service's warning `TEXT_WRAP_IGNORED` (5.2), for `textStyle.wrap` set to `word` or `character` on a node that draws its own text: a UI flow screen or modal, an ER table with columns, a sequence participant, activation or note, a BPMN event or gateway, a UI flow entry or exit point and a Google Cloud product card. It comes once for each of those kinds, naming up to three of the nodes. `auto` and `none` draw no warning, and an org chart card never gets one, since it wraps.
