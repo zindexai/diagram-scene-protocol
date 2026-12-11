@@ -2,6 +2,12 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.5.0
+
+Changed: in an org chart, a block of reports, or a subtree with a block anywhere under it, stands 60 px from the subtree beside it, where two subtrees with no block stand 30 px apart (3.4). The 1,200 px test measures every subtree at 30 px, so no row stacks or unstacks because of the larger room. A report, subtree or new tree added beside one takes the same 60 px, and a saved document keeps every card where it is.
+
+Changed: an `org.directReport` edge has no arrowhead at either end when it sets none (5.3), as `er.relationship` and `er.identifying` have none. `org.dottedLine` keeps the filled triangle at its end. An edge's own `endpoints.endArrow` still wins, and a document with AWS or Google Cloud groups or icons gives `org.dottedLine` the open arrow as before and `org.directReport` none. The arrowheads of a type aren't stored, so a saved org chart draws its direct report lines plain the next time it is drawn, unless an edge stores its own `endArrow`; no card moves.
+
 ## v13.4.0
 
 Changed: the reference engine stands a wide org chart team's reports that have no reports of their own in two columns on a spine, a block (3.4). In a tree that runs top to bottom or bottom to top, a manager whose row of reports would run wider than 1,200 px gives those reports, at least three, to the block, which stands where the first of them stood: row by row in the order their nodes are written, the first on the left and the second on the right, each column 24 px off the spine and the rows 20 px apart. The manager's line runs down the spine and enters each card by the face that looks at it. A report that has reports stays in the row, and a tree that runs left to right or right to left stacks nothing. Before, a manager's reports always stood in one row, however wide. A document laid out again keeps every placed card, a report added under a stored block takes the next free slot, and a row an edit makes wide isn't stacked until a layout of every node. Reports an author placed in the block's shape get the same lines, so such a document drawn again can show a changed line though no card moves. No input field or value changed.
