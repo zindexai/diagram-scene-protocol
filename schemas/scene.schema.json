@@ -96,7 +96,7 @@
               "primaryDirection": {
                 "type": "string",
                 "enum": ["TB", "BT", "LR", "RL"],
-                "description": "The direction of an org chart's tree (TB when absent) and of the layered layout: architecture, flowchart, workflow, entityRelationship and uiflow diagrams, and diagrams without a family. It wins over layoutStrategy.direction, but a pool's laneDirection can turn the flow. Network and sequence diagrams don't read it."
+                "description": "The direction of an org chart's tree (TB when absent) and of the layered layout: architecture, flowchart, workflow, entityRelationship and uiflow diagrams, and diagrams without a family. It wins over layoutStrategy.direction, but a pool's laneDirection can turn the flow. Network and sequence diagrams don't read it. A stack of layers takes its axis from layoutStrategy.direction, top to bottom when absent: this sets which way it runs on that axis, and one across it draws the layers over each other, so leave it out there. In AWS and Google Cloud diagrams it moves the parties outside the cloud but never draws AWS's zones as rows; set layoutStrategy.direction there (https://zindex.ai/docs/reference/layout-engine/#configuration)."
               }
             }
           }
@@ -803,7 +803,7 @@
       },
       "endpoint": {
         "type": "object",
-        "description": "Edge endpoint. elementId names a node or a frame. An edge to a frame ends at the frame's border, on the side facing the source, straight across where the source lines up and otherwise at the side's center: a connection to all its members rather than one. A group is accepted but has no box, so an edge with an end at a group isn't drawn. A text, image or guide end is the error EDGE_ENDPOINT_KIND_INVALID. On entityRelationship diagrams, set `column` to anchor the edge at a specific column row inside the entity (matching the dbdiagram.io / DBeaver convention where FK edges point at the FK column itself rather than the entity rectangle as a whole).",
+        "description": "Edge endpoint. elementId names a node or a frame. An edge to a frame ends at the frame's border, on the side facing the source, straight across where the source lines up and otherwise at the side's center: a connection to all its members rather than one. A group is accepted but has no box, so an edge with an end at a group isn't drawn. An end at a text or an image is drawn to that element's box, and one at a guide or another edge draws no edge; each gets the warning EDGE_ENDPOINT_KIND_INVALID. On entityRelationship diagrams, set `column` to anchor the edge at that column's row inside the entity.",
         "additionalProperties": false,
         "required": ["elementId"],
         "properties": {
@@ -866,7 +866,7 @@
               },
               "label": {
                 "type": "string",
-                "description": "Edge label text, centered on its line. A label wider than 200 px (its text and 4 px of padding each side) wraps onto lines of at most that width; textStyle.wrap 'none' keeps each line as written. A label with no clean place beside its line wraps narrower than that, as the wrap field says. Break a line yourself with \\n (a `<br>`, `<br/>` or `<br />` is saved as \\n): each line you write wraps by itself. In flowchart, workflow and uiflow diagrams, a label with a balanced [...] or a ' / ' follows the state-machine convention 'EVENT [guard] / action'. Its event is drawn at 12px, its guard at 10px muted and its action at 10px muted italic. Every other diagram draws a label as plain text, a sequence diagram and one with no diagramFamily included. A convention label too wide for one line breaks between its parts first: the event, then the guard and action together if they fit, else each on its own line. Multi-line labels (containing \\n) skip the convention parse."
+                "description": "Edge label text, centered on its line. A label wider than 200 px (its text and 4 px of padding each side) wraps onto lines of at most that width; textStyle.wrap 'none' keeps each line as written. A label with no clean place beside its line wraps narrower than that, as the wrap field says. Break a line yourself with \\n (a `<br>`, `<br/>` or `<br />` is saved as \\n): each line you write wraps by itself. A slash or a bracket in a label is part of its words: every label is drawn as plain text, in one size and color, in every diagram."
               },
               "textStyle": {
                 "$ref": "#/$defs/edgeTextStyle"
@@ -1194,7 +1194,7 @@
           },
           "accentColor": {
             "$ref": "#/$defs/color",
-            "description": "Accent color. It draws the header and PK badges of an er.entity or er.weakEntity with columns, the stripe of an org.person or org.role, the title bar of a uiflow.screen or uiflow.modal, and the border and title of a frame. On a frame, stroke and textColor override it, and it doesn't change the frame's own fill. In the dark and sketch themes, a blue, violet, jade or cyan accent makes a generic frame or a layer with no fill a tier: a tinted panel with no border (https://zindex.ai/docs/reference/rendering/#tints-in-the-dark-theme). Its nodes take the tint unless they set a fill or stroke. A pool, a fragment, an aws.* group, a frame with an aws:* icon and no preset, and a gcp.* group other than a zone keep their own title color, and their borders take the accent. A Google Cloud zone and every other kind of element draw nothing for it. A check, save or edit returns the warning ACCENT_COLOR_NOT_DRAWN: remove it from a zone, color a node with fill and stroke, a line with stroke, text with textColor"
+            "description": "Accent color. It draws the header and PK badges of an er.entity or er.weakEntity with columns, the stripe of an org.person or org.role, the title bar of a uiflow.screen or uiflow.modal, and the border and title of a frame. On a frame, stroke and textColor override it, and it doesn't change the frame's own fill. In the dark and sketch themes, a blue, violet, jade or cyan accent makes a generic frame or a layer with no fill a tier: a tinted panel with no border (https://zindex.ai/docs/reference/rendering/#tints). Its nodes take the tint unless they set a fill or stroke. A pool, a fragment, an aws.* group, a frame with an aws:* icon and no preset, and a gcp.* group other than a zone keep their own title color, and their borders take the accent. A Google Cloud zone and every other kind of element draw nothing for it. A check, save or edit returns the warning ACCENT_COLOR_NOT_DRAWN: remove it from a zone, color a node with fill and stroke, a line with stroke, text with textColor"
           },
           "color": {
             "$ref": "#/$defs/color",
@@ -1202,7 +1202,7 @@
           },
           "forceLabel": {
             "type": "boolean",
-            "description": "Edge-only: draw the edge's label where the engine would leave it out. When an edge's label exactly matches the name of a column declared in either endpoint's extensions.columns, the edge anchors at that column's row inside the entity (the dbdiagram.io / DBeaver convention) and the label isn't drawn, because the row carries the FK identity. Set this to true to draw the label as well: the edge still anchors at the column, and its cardinality at that end is inferred from the column."
+            "description": "Edge-only: draw the edge's label where the engine would leave it out. When an edge's label exactly matches the name of a column declared in either endpoint's extensions.columns, the edge anchors at that column's row inside the entity and the label isn't drawn, because the row carries the FK identity. Set this to true to draw the label as well: the edge still anchors at the column, and its cardinality at that end is inferred from the column."
           },
           "multiple": {
             "type": "boolean",

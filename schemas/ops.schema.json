@@ -532,7 +532,7 @@
           "accentColor": {
             "type": "string",
             "minLength": 1,
-            "description": "Accent color. It draws the header and PK badges of an er.entity or er.weakEntity with columns, the stripe of an org.person or org.role, the title bar of a uiflow.screen or uiflow.modal, and the border and title of a frame. On a frame, stroke and textColor override it, and it doesn't change the frame's own fill. In the dark and sketch themes, a blue, violet, jade or cyan accent makes a generic frame or a layer with no fill a tier: a tinted panel with no border (https://zindex.ai/docs/reference/rendering/#tints-in-the-dark-theme). Its nodes take the tint unless they set a fill or stroke. A pool, a fragment, an aws.* group, a frame with an aws:* icon and no preset, and a gcp.* group other than a zone keep their own title color, and their borders take the accent. A Google Cloud zone and every other kind of element draw nothing for it. A check, save or edit returns the warning ACCENT_COLOR_NOT_DRAWN: remove it from a zone, color a node with fill and stroke, a line with stroke, text with textColor"
+            "description": "Accent color. It draws the header and PK badges of an er.entity or er.weakEntity with columns, the stripe of an org.person or org.role, the title bar of a uiflow.screen or uiflow.modal, and the border and title of a frame. On a frame, stroke and textColor override it, and it doesn't change the frame's own fill. In the dark and sketch themes, a blue, violet, jade or cyan accent makes a generic frame or a layer with no fill a tier: a tinted panel with no border (https://zindex.ai/docs/reference/rendering/#tints). Its nodes take the tint unless they set a fill or stroke. A pool, a fragment, an aws.* group, a frame with an aws:* icon and no preset, and a gcp.* group other than a zone keep their own title color, and their borders take the accent. A Google Cloud zone and every other kind of element draw nothing for it. A check, save or edit returns the warning ACCENT_COLOR_NOT_DRAWN: remove it from a zone, color a node with fill and stroke, a line with stroke, text with textColor"
           },
           "forceLabel": {
             "type": "boolean",
@@ -1822,7 +1822,7 @@
         ]
       },
       "addConstraintOp": {
-        "description": "Add a constraint at the end of constraints. An order constraint whose two nodes are placed and don't already stand that way around has the engine place both again, in order, around the other nodes (not in sequence diagrams).",
+        "description": "Add a constraint at the end of constraints. An order constraint whose two placed nodes stand the wrong way around has the engine place both again around the other nodes. Along the flow they land in order. Across it, outside AWS and Google Cloud diagrams, they can keep their old order: an autoLayout without elements in the same edit orders them, except in a diagram with no edges (https://zindex.ai/docs/reference/constraints/#order). In a sequence diagram nothing moves, and in an org chart or network diagram, whose layouts ignore order, both are placed again but not in order.",
         "unevaluatedProperties": false,
         "allOf": [
           {
@@ -2013,7 +2013,7 @@
                       "primaryDirection": {
                         "type": "string",
                         "enum": ["TB", "BT", "LR", "RL"],
-                        "description": "The direction of an org chart's tree (TB when absent) and of the layered layout: architecture, flowchart, workflow, entityRelationship and uiflow diagrams, and diagrams without a family. It wins over layoutStrategy.direction, but a pool's laneDirection can turn the flow. Network and sequence diagrams don't read it."
+                        "description": "The direction of an org chart's tree (TB when absent) and of the layered layout: architecture, flowchart, workflow, entityRelationship and uiflow diagrams, and diagrams without a family. It wins over layoutStrategy.direction, but a pool's laneDirection can turn the flow. Network and sequence diagrams don't read it. A stack of layers takes its axis from layoutStrategy.direction, top to bottom when absent: this sets which way it runs on that axis, and one across it draws the layers over each other, so leave it out there. In AWS and Google Cloud diagrams it moves the parties outside the cloud but never draws AWS's zones as rows; set layoutStrategy.direction there (https://zindex.ai/docs/reference/layout-engine/#configuration)."
                       }
                     }
                   }

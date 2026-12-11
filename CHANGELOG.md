@@ -2,6 +2,22 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.6.1
+
+Changed: the descriptions say what the reference engine does with an edge end at a text, image, guide or another edge (5.3). An end at a text or an image draws a line to that element's box, an end at a guide or an edge draws no edge, and each gets the warning `EDGE_ENDPOINT_KIND_INVALID`. The edge endpoint's schema description called this an error since v13.2.3, which it never was. An end at a group still draws no edge and gets no warning.
+
+Changed: the description of `addConstraint` (10.7) says where an `order` constraint an edit adds holds in the reference engine. Along the flow the two nodes land in order. Across it they can keep their old order, and an `autoLayout` without `elements` in the same edit orders them, except in a document with no edges. In a sequence diagram nothing moves, and in an org chart or network diagram, whose layouts ignore `order`, both nodes are placed again but not in order.
+
+Changed: section 7 says where a constraint's move is stored. The reference engine stores each node that a create places, and each node that an `autoLayout` without `elements` places, where the constraints put it; any other node keeps its stored position, one an edit adds at the position the layout gave it, and moves only in the drawing.
+
+Changed: the description of `extensions.layoutHints.primaryDirection` says that a stack of layers takes its axis from `layoutStrategy.direction`, top to bottom when absent, where a `primaryDirection` across that axis draws the layers over each other, and that in an AWS or Google Cloud arrangement it moves the parties outside the cloud but never draws AWS's Availability Zones as rows.
+
+Changed: the documentation links in the descriptions point at the reference pages' new sections, among them the AWS and Google Cloud diagram pages. No field, value or default changed, and the reference engine draws every document as before.
+
+## v13.6.0
+
+Changed: every edge label is plain text in one size and color, in every diagram (5.3). In a flowchart, workflow or UI flow diagram, a label with a ` / ` or a balanced `[...]`, such as `EVENT [guard] / action`, was read as an event, a guard and an action: the guard was drawn at 10 px muted, the action at 10 px muted italic, and a label too wide for one line broke between those parts first. A slash or a bracket is now part of the label's words, as it already was in every other diagram, and a label wraps where any label wraps. A version already saved keeps its image and its fields. A label with a slash or a bracket is drawn plain the next time its diagram is drawn, so its box can be wider, and the nodes of a layout that is placed again, such as `autoLayout` without `elements`, move with it.
+
 ## v13.5.0
 
 Changed: in an org chart, a block of reports, or a subtree with a block anywhere under it, stands 60 px from the subtree beside it, where two subtrees with no block stand 30 px apart (3.4). The 1,200 px test measures every subtree at 30 px, so no row stacks or unstacks because of the larger room. A report, subtree or new tree added beside one takes the same 60 px, and a saved document keeps every card where it is.

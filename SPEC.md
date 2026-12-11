@@ -140,7 +140,7 @@ An element's `style` is either the name of an entry in the document's `styles`, 
 - the title bar of a `uiflow.screen` or `uiflow.modal`;
 - the border and title of a frame, where `stroke` and `textColor` override it and it doesn't change the frame's own fill.
 
-A pool, a fragment, an `aws.*` group, a frame with an `aws:*` icon and no preset, and a `gcp.*` group other than a zone keep their own title color, and their borders take the accent. A Google Cloud zone's strips ignore it. The reference engine's `dark` and `sketch` themes draw a `generic` or `layer` frame as a tier when its `accentColor` names blue, violet, jade or cyan and its style sets no `fill` (https://zindex.ai/docs/reference/rendering/#tints-in-the-dark-theme names the hues). A tier is a panel in that tint, titled in the tint, with no border, and the nodes in it take the tint. Any other accent draws the border and title there too. It changes nothing on any other element. The reference engine returns the warning `ACCENT_COLOR_NOT_DRAWN` when it checks or stores a document that sets it on one, or on a Google Cloud zone. To fix it, remove it from a zone, color a node with `fill` and `stroke`, a line with `stroke`, or text with `textColor`.
+A pool, a fragment, an `aws.*` group, a frame with an `aws:*` icon and no preset, and a `gcp.*` group other than a zone keep their own title color, and their borders take the accent. A Google Cloud zone's strips ignore it. The reference engine's `dark` and `sketch` themes draw a `generic` or `layer` frame as a tier when its `accentColor` names blue, violet, jade or cyan and its style sets no `fill` (https://zindex.ai/docs/reference/rendering/#tints names the hues). A tier is a panel in that tint, titled in the tint, with no border, and the nodes in it take the tint. Any other accent draws the border and title there too. It changes nothing on any other element. The reference engine returns the warning `ACCENT_COLOR_NOT_DRAWN` when it checks or stores a document that sets it on one, or on a Google Cloud zone. To fix it, remove it from a zone, color a node with `fill` and `stroke`, a line with `stroke`, or text with `textColor`.
 
 `multiple: true` says a node stands for several instances of one thing. The reference engine draws it only on a Google Cloud product card, its drawing of a node with a `gcp:` icon. A node that is an `externalSystem`, or has a `workflow.*`, `sequence.*`, `er.*`, `org.*` or `uiflow.*` node type, draws no card.
 
@@ -150,7 +150,7 @@ The reference engine draws text in Inter for `fontFamily` `sans`, the default, a
 
 `styles` maps names (the characters an element ID allows) to style objects. A style name that an element uses MUST be in `styles`.
 
-`palette` sets colors for elements that don't set their own: `background`, `foreground` (the text of nodes and frames), `nodeFill`, `nodeStroke`, `edgeStroke`, `accentPrimary` (the `accentColor` of nodes that set none), `accentSecondary` (no effect: nothing draws a second accent yet), `mutedForeground` (no effect on an edge's label), `containerFill` and `containerStroke` (frames and groups). In the reference engine an element's style wins over the palette, and the palette wins over the theme's own colors, except a tier's tint in `dark` and `sketch` and the emphasis color. The schema accepts other keys in `palette`, and implementations ignore them.
+`palette` sets colors for elements that don't set their own: `background`, `foreground` (the text of nodes and frames), `nodeFill`, `nodeStroke`, `edgeStroke`, `accentPrimary` (the `accentColor` of nodes that set none), `accentSecondary` (no effect: nothing draws a second accent yet), `mutedForeground` (no effect on an edge's label), `containerFill` and `containerStroke` (frames and groups). In the reference engine an element's style wins over the palette, and the palette wins over the theme's own colors, except a tinted panel's tint in `dark` and `sketch` and the emphasis color. The schema accepts other keys in `palette`, and implementations ignore them.
 
 `theme` names the look the document is drawn in: `clean`, `dark`, `blueprint` or `sketch` (hand-drawn, in `dark`'s colors). Leaving it out means `clean`. A theme never changes the layout or a text size. The canvas is `palette.background`, else `scene.canvas.background`, else the theme's own, and neither color chooses the theme. In the reference engine:
 
@@ -272,7 +272,7 @@ The reference engine wraps an edge's label that is wider than 200 px, counting 4
 
 In a Google Cloud diagram the reference engine arranges, a label also wraps where its place would break the label floor (5.5).
 
-A label written as `EVENT [guard] / action`, in a flowchart, workflow or UI flow diagram, draws its three parts in different type on one line. When that is too wide, it breaks between them: the event first, then the guard and action together if they fit, else each on its own line. A part still too wide wraps by itself. In every other diagram, a sequence diagram included, a label is plain text.
+A label is plain text in every diagram, in one size and color, whatever it holds: a slash or a bracket, as in `submit [valid] / save` or `Yes / No`, is part of its words.
 
 An end has an `elementId` (required) and can have:
 
@@ -280,7 +280,7 @@ An end has an `elementId` (required) and can have:
 - `column`, the name of a column of that entity (ER tables only).
 - `cardinality`: `one`, `many`, `zero-or-one`, `zero-or-many` or `one-or-many`.
 
-`elementId` MUST name an element in the document. An edge connects nodes, frames or groups. The reference engine draws no edge with an end at a group, which has no box, and warns about none. An end at a text, image or guide element is valid, and so is an edge from an element to itself; the reference engine warns about both, except a self-loop in a sequence or entity-relationship diagram (a self-message, a table's self-reference), which it draws as a loop on purpose.
+`elementId` MUST name an element in the document. An edge connects nodes, frames or groups. The reference engine draws no edge with an end at a group, which has no box, and warns about none. An end at a text, image, guide or edge element is valid, and the reference engine warns about it: it draws the line to a text's or an image's box, and no edge with an end at a guide or an edge. An edge from an element to itself is valid too, and the reference engine warns about it, except in a sequence or entity-relationship diagram (a self-message, a table's self-reference), where it draws the loop on purpose.
 
 When an arrowhead is absent, it comes from `edgeType`: `workflow.messageFlow` has `openCircle` at the start and `openTriangle` at the end; `sequence.async` and `sequence.reply` have none at the start and `openTriangle` at the end; `er.relationship`, `er.identifying` and `org.directReport` have none at either end; every other type has none at the start and `triangle` at the end. In a document with a frame whose `containerType` is an `aws.*` or `gcp.*` one, or a node whose `icon` is an `aws:` or `gcp:` key, an edge whose `edgeType` is absent, `default`, a `network.*` type or `org.dottedLine` has `openTriangle`, the open arrow AWS and Google Cloud draw, at the end instead; `workflow.sequenceFlow`, `sequence.message`, `sequence.create`, `sequence.destroy` and the `uiflow.*` types keep `triangle`. The reference engine stores only arrowheads that differ from these, and works the rest out from `edgeType` and the document each time it draws the edge, so changing an edge's `edgeType`, or adding or removing a document's AWS or Google Cloud groups and icons, changes the arrowheads that weren't set. An arrowhead equal to its type's (or the document's) is treated as absent.
 
@@ -560,7 +560,7 @@ The canvas size is a minimum (3.2).
 
 Every element a constraint names, `containerId` included, MUST exist, and an `order` constraint's `source` and `target` MUST be different elements.
 
-The reference engine applies every type but `order` to the drawing, in array order, after it places the nodes, each time it lays the document out. These constraints change the boxes it draws, and don't change the stored position of a node that is already placed.
+The reference engine applies every type but `order` to the drawing, in array order, after it places the nodes, each time it lays the document out. It stores each node that a create places, and each node that an `autoLayout` without `elements` places, where these constraints put it. Any other node keeps its stored position, one an edit adds at the position the layout gave it, and these constraints move it only in the drawing.
 
 An `order` constraint's `relation` says where `source` goes relative to `target`: `leftOf`, `rightOf`, `above`, `below` or `sameRank` (the same layer of a layered layout). The reference engine applies it when it places nodes (6.4). It doesn't move nodes that are already placed, except the two nodes of an `order` constraint that `addConstraint` adds (10.7). Order constraints that form a cycle, or that put two nodes both in the same rank and in a direction, are warnings, and the engine drops the ones it can't satisfy.
 
@@ -584,7 +584,7 @@ The reference engine reads these keys:
 | `fragment` frame | `operator` | The combined fragment's operator (5.5). |
 | `fragment` frame | `operands` | The operands after the first: an array of `{ "startsAt", "guard" }`, where `startsAt` is the ID of the message or note the operand starts at and `guard` is optional. Each draws a dashed line across the fragment above that row, with `[guard]` under it. The frame's `title` is the first operand's guard. A title and a guard are drawn on one row, so write each on one line, and a `<br>` in one is drawn as typed. |
 | `sequence.activation` | `startsAt`, `endsAt` | The IDs of the messages a bar runs between: it is drawn on the lifeline `startsAt` arrives at, from that message's arrow to `endsAt`'s, or one row tall without `endsAt`. |
-| Document | `layoutHints.primaryDirection` | `TB`, `BT`, `LR` or `RL`: the direction of an org chart's tree (`TB` when absent), and of the layered layout, where it wins over `layoutStrategy.direction` (3.4). `layoutHints` is an object with this one key, or `null` for none; the schema refuses any other key or value. |
+| Document | `layoutHints.primaryDirection` | `TB`, `BT`, `LR` or `RL`: the direction of an org chart's tree (`TB` when absent), and of the layered layout, where it wins over `layoutStrategy.direction` (3.4). In the reference engine, a stack of layers takes its axis from `layoutStrategy.direction` (top to bottom when absent): a `primaryDirection` on that axis sets which way it runs, and one across it draws the layers over each other. In an AWS or Google Cloud arrangement it moves the parties outside the cloud, but never draws AWS's Availability Zones as rows; an explicit `layoutStrategy.direction` of `LR` does. `layoutHints` is an object with this one key, or `null` for none; the schema refuses any other key or value. |
 
 `metadata` holds provenance and annotations: who made an element, from what. Implementations keep it and don't act on it.
 
@@ -753,7 +753,7 @@ The reference engine refuses a resize it would undo. An unplaced node (6.4) gets
 
 ### 10.7 Constraints
 
-`addConstraint` adds `constraint`, a constraint object (section 7), at the end of `constraints`. When it adds an `order` constraint whose two nodes are both placed and don't already stand in that relation, the reference engine unplaces both, and the next layout places them in order around the other nodes. Nodes already in order stay where they are. This doesn't happen in sequence diagrams.
+`addConstraint` adds `constraint`, a constraint object (section 7), at the end of `constraints`. When it adds an `order` constraint whose two nodes are both placed and don't already stand in that relation, the reference engine unplaces both, and the next layout places them around the other nodes. Along the flow it places them in order. Across it, outside AWS and Google Cloud diagrams, they can keep their old order; an `autoLayout` without `elements` in the same envelope orders them, except in a diagram with no edges. Nodes already in order stay where they are. In a sequence diagram nothing moves, and in an org chart or network diagram, whose layouts ignore `order`, both are placed again but not in order.
 
 `removeConstraint` removes the constraint whose `id` is the operation's `id`. Removing an ID no constraint has changes nothing.
 
