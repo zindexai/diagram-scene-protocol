@@ -2,6 +2,10 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.9.2
+
+Changed: the schemas' description of `laneDirection` (5.5) says phases divide the flow into stages. It used to call them "lanes along the flow" right after saying that lanes run along the flow, which read as a contradiction. Lanes run along the flow and stack across it, as before, and phases are still not supported. No field, value or default changed.
+
 ## v13.6.1
 
 Changed: the descriptions say what the reference engine does with an edge end at a text, image, guide or another edge (5.3). An end at a text or an image draws a line to that element's box, an end at a guide or an edge draws no edge, and each gets the warning `EDGE_ENDPOINT_KIND_INVALID`. The edge endpoint's schema description called this an error since v13.2.3, which it never was. An end at a group still draws no edge and gets no warning.
