@@ -2,7 +2,7 @@
 
 Format version 0.1. Every document and edit in this version carries `"schemaVersion": "0.1"`.
 
-The Diagram Scene Protocol (DSP) is a JSON format for diagrams that programs keep and edit over time. A scene document describes one diagram: its elements, their styles and constraints, and where its nodes are. An operation envelope describes one edit: a list of typed operations, applied to a named revision of a document.
+The Diagram Scene Protocol (DSP) is a JSON format for diagrams that programs keep and edit over time. A scene document describes one diagram: its elements, their styles and constraints, and where its nodes are. An operation envelope describes one edit: a list of typed operations, applied to a named version of a document.
 
 Two JSON Schemas, both draft 2020-12, define the shape of these documents:
 
@@ -20,7 +20,7 @@ This spec defines:
 - the scene document: its fields, the diagram families and the element kinds;
 - element IDs, and how documents and edits refer to elements;
 - the operation envelope and every operation;
-- revisions: base revisions, conflicts, retries with `requestId`, and edits that change nothing;
+- versions: base versions, conflicts, retries with `requestId`, and edits that change nothing;
 - constraints;
 - what stored positions and sizes mean;
 - extensions;
@@ -64,7 +64,7 @@ Most objects in the schemas reject properties they don't list. `metadata` and `e
 | `id` | The diagram's ID: 1 to 256 characters from `A-Z a-z 0-9 . _ : -`. |
 | `title` | A title for people. |
 | `description` | A longer description. |
-| `brief` | Up to 1,000 characters for the next editor: what the diagram shows, conventions to keep, decisions made. It belongs to the document, so each revision has its own. |
+| `brief` | Up to 1,000 characters for the next editor: what the diagram shows, conventions to keep, decisions made. It belongs to the document, so each version has its own. |
 | `lang` | The language the text is in: a BCP 47 language tag, such as `ja`, `ko`, `zh-Hans`, `zh-Hant` or `zh-HK`. When it names Chinese, Japanese or Korean, it decides the letterforms of Chinese characters; another language leaves them to the text, as without `lang`. |
 | `units` | `"px"`, the only unit. |
 | `canvas` | `width`, `height`, `background` (the canvas's CSS color, which doesn't choose the theme; 3.5), `grid` and `snap`. |
@@ -168,7 +168,7 @@ The reference engine warns about an asset whose `uri` is an `http` or `https` UR
 
 Every element has an `id`: 1 to 256 characters from `A-Z a-z 0-9 . _ : -`, compared exactly, case included. Element IDs MUST be unique within a document, across all element kinds.
 
-The author chooses each ID, and it stays with its element. Edges, groups, frames, relative layouts, constraints and operations all refer to elements by ID, and revisions are compared element by element by ID. The reference engine never assigns, changes or reuses an element ID by itself: an element keeps its ID in every revision until an operation deletes it. After a delete, a later operation can create a new element with the same ID.
+The author chooses each ID, and it stays with its element. Edges, groups, frames, relative layouts, constraints and operations all refer to elements by ID, and versions are compared element by element by ID. The reference engine never assigns, changes or reuses an element ID by itself: an element keeps its ID in every version until an operation deletes it. After a delete, a later operation can create a new element with the same ID.
 
 Constraint IDs (section 7) use the same characters. They are optional, and a constraint ID MUST be unique among the document's constraints.
 
@@ -260,7 +260,7 @@ An edge connects two elements. Required fields: `id`, `kind`, `from` and `to`.
 | `label` | The text. `\n` starts a new line, and a `<br>` is saved as one (11). |
 | `textStyle` | Optional. `wrap` alone: `auto`, `none`, `word` or `character`. Absent is `auto`. |
 | `endpoints` | `startArrow` and `endArrow`: `none`, `triangle`, `diamond`, `circle`, `bar`, `openTriangle`, `openCircle` or `cross` (an X on the line just short of the node). |
-| `router` | `straight` (one line between the nodes' centers, ending on each outline), `orthogonal` (right-angle segments routed round nodes), `curved` (one bowed arc between the nodes, ending on each outline) or `polyline` (drawn as `orthogonal`). `straight` and `curved` aren't routed round nodes; one that runs through a node gets the warning `EDGE_CROSSES_NODE`. Sequence messages ignore `router`. |
+| `router` | `straight` (one line between the nodes' centers, ending on each outline), `orthogonal` (right-angle segments routed around nodes), `curved` (one bowed arc between the nodes, ending on each outline) or `polyline` (drawn as `orthogonal`). `straight` and `curved` aren't routed around nodes; one that runs through a node gets the warning `EDGE_CROSSES_NODE`. Sequence messages ignore `router`. |
 | `waypoints` | Points (`x`, `y`) kept with the edge. |
 | `step` | Optional. A numbered step, an integer from 1 to 99. |
 | `stepText` | Optional. The edge's line in the step list. It needs `step`. A `<br>` in it is saved as `\n` (11). |
@@ -284,7 +284,7 @@ An end has an `elementId` (required) and can have:
 
 When an arrowhead is absent, it comes from `edgeType`: `workflow.messageFlow` has `openCircle` at the start and `openTriangle` at the end; `sequence.async` and `sequence.reply` have none at the start and `openTriangle` at the end; `er.relationship`, `er.identifying` and `org.directReport` have none at either end; every other type has none at the start and `triangle` at the end. In a document with a frame whose `containerType` is an `aws.*` or `gcp.*` one, or a node whose `icon` is an `aws:` or `gcp:` key, an edge whose `edgeType` is absent, `default`, a `network.*` type or `org.dottedLine` has `openTriangle`, the open arrow AWS and Google Cloud draw, at the end instead; `workflow.sequenceFlow`, `sequence.message`, `sequence.create`, `sequence.destroy` and the `uiflow.*` types keep `triangle`. The reference engine stores only arrowheads that differ from these, and works the rest out from `edgeType` and the document each time it draws the edge, so changing an edge's `edgeType`, or adding or removing a document's AWS or Google Cloud groups and icons, changes the arrowheads that weren't set. An arrowhead equal to its type's (or the document's) is treated as absent.
 
-The reference engine routes every edge itself. It draws `polyline` like `orthogonal` and keeps `waypoints` without drawing through them. An `anchor` places its end: with a `side` alone the end meets that side and the engine picks the place on it (where the two sides face each other and their faces overlap it lines the ends up so the line is straight, it spreads ends that share the side, and it slides a straight line past the title of a frame it enters), and with an `offset` it meets that place, a fraction of the side as drawn (6.5), with the same corner distance as any end (8 px, more past a rounded corner), and the engine doesn't move it to line it up with another end. A BPMN sequence flow or UI-flow transition into a node enters at the target's center, so a side alone fixes only the face, and its line is straight only where the ends are less than 16 px off center. An anchored edge shares no trunk with other edges. The engine doesn't move nodes for an anchor. It ignores, with the warning `EDGE_ANCHOR_IGNORED`, an anchor on a sequence message, on a self-loop, or on an end that names a `column`.
+The reference engine routes every edge itself. It draws `polyline` like `orthogonal` and keeps `waypoints` without drawing through them. An `anchor` places its end: with a `side` alone the end meets that side and the engine picks the place on it (where the two sides face each other and their faces overlap it lines the ends up so the line is straight, it spreads ends that share the side, and it slides a straight line past the title of a frame it enters), and with an `offset` it meets that place, a fraction of the side as drawn (6.5), with the same corner distance as any end (8 px, more past a rounded corner), and the engine doesn't move it to line it up with another end. A BPMN sequence flow or UI flow transition into a node enters at the target's center, so a side alone fixes only the face, and its line is straight only where the ends are less than 16 px off center. An anchored edge shares no trunk with other edges. The engine doesn't move nodes for an anchor. It ignores, with the warning `EDGE_ANCHOR_IGNORED`, an anchor on a sequence message, on a self-loop, or on an end that names a `column`.
 
 A `step` MUST be an integer from 1 to 99, and an edge with `stepText` MUST have a `step`. Numbers may repeat. The reference engine draws a numbered badge for each step beside the start of its edge's line, one for the edges with that step and one source, in every family. It lists the steps whose edges have `stepText` beside the drawing, in number order, each edge's text under its step's badge in document order. It draws the numbers as given: it doesn't number edges or check their order, apart from `autonumber` (below). It draws no badge for a hidden edge or one with a hidden end. Badges and the list are worked out each time the document is drawn, and none of them is stored.
 
@@ -321,7 +321,7 @@ A frame is a container drawn with a title. Required fields: `id`, `kind`, and `c
 | Field | Meaning |
 |---|---|
 | `children` | IDs of the elements inside the frame. |
-| `spans` | IDs of the nodes and frames a spanning frame is drawn round (below), at least one. |
+| `spans` | IDs of the nodes and frames a spanning frame is drawn around (below), at least one. |
 | `title` | The text drawn on the frame. A `\n` starts a new line, and a `<br>` is saved as one (11), except in a `fragment` frame's title, which is drawn on one row (8). |
 | `layout` | Optional. With one, the frame keeps that box, unless a member that grew or was pushed would cross its border (6.6). Without one, it fits around its members. |
 | `containerType` | `generic` when absent, or `pool`, `lane`, `subprocess`, `partition`, `package`, `boundary`, `fragment` or `layer`, or one of AWS's groups: `aws.cloud`, `aws.region`, `aws.az`, `aws.vpc`, `aws.subnet.public`, `aws.subnet.private`, `aws.securityGroup`, `aws.autoScalingGroup`, `aws.account` or `aws.corporateDataCenter`, or one of Google Cloud's: `gcp.cloud`, `gcp.project`, `gcp.region`, `gcp.vpc`, `gcp.zone`, `gcp.subnet`, `gcp.tier`, `gcp.instanceGroup` or `gcp.onPremises`. |
@@ -330,9 +330,9 @@ A frame is a container drawn with a title. Required fields: `id`, `kind`, and `c
 
 Each ID in `children` MUST name an element in the document. An element MUST NOT be in more than one frame. To nest frames, list the inner frame in the outer frame's `children`. A container MUST NOT contain itself, directly or through other containers, and a guide MUST NOT be a child of a frame.
 
-A frame with `spans` is a spanning frame: it is drawn round the elements it names, outside the containment tree, as AWS draws an Auto Scaling group across Availability Zones and Google a VPC network across Regions. A spanning frame's `spans` MUST list at least one element. Each ID in `spans` MUST name an element in the document, and that element MUST be a node or a frame that isn't a spanning frame. It holds nothing: a spanning frame's `children`, if present, MUST be empty, and a spanning frame MUST NOT be in any group's or frame's `children`. Spanning frames don't count toward membership: each target keeps its one frame. The reference engine ignores a spanning frame's `layout` and draws it, with no fill, round the union of its targets, in `architecture` documents and documents without a family; in other families it draws nothing and warns (`SPAN_NOT_DRAWN`). It keeps room for the frame's header round its targets, breaks the frame's border where it runs through another frame's title or icon, and warns when the box covers a node it doesn't span (`SPAN_COVERS_NODE`).
+A frame with `spans` is a spanning frame: it is drawn around the elements it names, outside the containment tree, as AWS draws an Auto Scaling group across Availability Zones and Google a VPC network across Regions. A spanning frame's `spans` MUST list at least one element. Each ID in `spans` MUST name an element in the document, and that element MUST be a node or a frame that isn't a spanning frame. It holds nothing: a spanning frame's `children`, if present, MUST be empty, and a spanning frame MUST NOT be in any group's or frame's `children`. Spanning frames don't count toward membership: each target keeps its one frame. The reference engine ignores a spanning frame's `layout` and draws it, with no fill, around the union of its targets, in `architecture` documents and documents without a family; in other families it draws nothing and warns (`SPAN_NOT_DRAWN`). It keeps room for the frame's header around its targets, breaks the frame's border where it runs through another frame's title or icon, and warns when the box covers a node it doesn't span (`SPAN_COVERS_NODE`).
 
-The `aws.*` container types are AWS's groups, as the AWS Architecture Icons draw them: the reference engine draws each in AWS's color and line with its corner icon, no fill, and its title in the node label's size, and a frame's `style` overrides the preset. A frame's `icon` replaces its preset's. An AWS icon is drawn in the frame's top-left corner with the title beside it; any other icon, before the title. A frame drawn the generic way is dashed unless its `style.dash` is `[]` (solid) or another pattern; a preset takes its own pattern. The reference engine warns about a preset inside a preset AWS doesn't nest it in (`AWS_GROUP_NESTING`), about a frame that holds AWS icons, has no preset and is titled with an AWS group's own name, alone or with one identifier (a letter, or a word with a digit), such as `VPC` or `Private subnet 2` (`AWS_GROUP_UNTYPED`), and about a generic frame inside a Region, VPC, Availability Zone or subnet that hides presets from the arrangement below (`AWS_FRAME_HIDES_GROUPS`). In an `architecture` document, or one without a family, it also lays `aws.cloud`, `aws.region`, `aws.vpc`, `aws.az`, `aws.subnet.public` and `aws.subnet.private` frames out as AWS's reference diagrams arrange them: a VPC's Availability Zones as columns in the order of its `children`, subnets as rows shared by every zone (public before private), a gateway the VPC holds on its border, on the side facing the gateway's neighbors outside the VPC when its lines inside stay in the zone nearest that side, or reach the row above the zones or an item beside a lone zone on that side, else on the top, a Region's other members in a column beside its VPCs, and AWS Cloud's above its Regions. Their `layout` is a minimum: they grow to hold their members. A Region holding zones or subnets directly lays them out as a VPC it doesn't draw. A `generic` frame round whole VPCs of a Region, round all of a VPC's zones (the VPC listing no zone or subnet beside it), or round subnets next to each other in one zone's rows, is read through: the presets inside keep the arrangement, and the frame is fitted round them. Any other frame between a Region and its VPC, or a VPC and its zones, is laid out as a generic frame is, with the presets inside it; one between a zone and its subnets is placed in the zone's row after its subnets, everything in it on that row. A node an edit adds takes a free place in its row or column; when there is none, the row or column grows and what lies past it moves. A spanning frame round subnets, or round what they hold, deepens the row it starts in for its header, in every zone.
+The `aws.*` container types are AWS's groups, as the AWS Architecture Icons draw them: the reference engine draws each in AWS's color and line with its corner icon, no fill, and its title in the node label's size, and a frame's `style` overrides the preset. A frame's `icon` replaces its preset's. An AWS icon is drawn in the frame's top-left corner with the title beside it; any other icon, before the title. A frame drawn the generic way is dashed unless its `style.dash` is `[]` (solid) or another pattern; a preset takes its own pattern. The reference engine warns about a preset inside a preset AWS doesn't nest it in (`AWS_GROUP_NESTING`), about a frame that holds AWS icons, has no preset and is titled with an AWS group's own name, alone or with one identifier (a letter, or a word with a digit), such as `VPC` or `Private subnet 2` (`AWS_GROUP_UNTYPED`), and about a generic frame inside a Region, VPC, Availability Zone or subnet that hides presets from the arrangement below (`AWS_FRAME_HIDES_GROUPS`). In an `architecture` document, or one without a family, it also lays `aws.cloud`, `aws.region`, `aws.vpc`, `aws.az`, `aws.subnet.public` and `aws.subnet.private` frames out as AWS's reference diagrams arrange them: a VPC's Availability Zones as columns in the order of its `children`, subnets as rows shared by every zone (public before private), a gateway the VPC holds on its border, on the side facing the gateway's neighbors outside the VPC when its lines inside stay in the zone nearest that side, or reach the row above the zones or an item beside a lone zone on that side, else on the top, a Region's other members in a column beside its VPCs, and AWS Cloud's above its Regions. Their `layout` is a minimum: they grow to hold their members. A Region holding zones or subnets directly lays them out as a VPC it doesn't draw. A `generic` frame around whole VPCs of a Region, around all of a VPC's zones (the VPC listing no zone or subnet beside it), or around subnets next to each other in one zone's rows, is read through: the presets inside keep the arrangement, and the frame is fitted around them. Any other frame between a Region and its VPC, or a VPC and its zones, is laid out as a generic frame is, with the presets inside it; one between a zone and its subnets is placed in the zone's row after its subnets, everything in it on that row. A node an edit adds takes a free place in its row or column; when there is none, the row or column grows and what lies past it moves. A spanning frame around subnets, or around what they hold, deepens the row it starts in for its header, in every zone.
 
 In a document whose `layoutStrategy.direction` is `LR`, the reference engine lays these frames out as AWS's left-to-right reference diagrams draw them instead:
 
@@ -342,7 +342,7 @@ In a document whose `layoutStrategy.direction` is `LR`, the reference engine lay
 - a Region's VPCs side by side, and AWS Cloud's Regions one above another;
 - AWS Cloud's and a Region's other members in a column before or after what they hold, by the direction of their edges;
 - on an edit, a node added to a subnet stacks in it, a zone added becomes a new row below the last, and a service added takes a free place in its column;
-- room kept in every zone, between its title and its subnets, for the header of a tier or a spanning frame round them, and in the lane under the subnets' headers for one round what they hold.
+- room kept in every zone, between its title and its subnets, for the header of a tier or a spanning frame around them, and in the lane under the subnets' headers for one around what they hold.
 
 A document with no `direction`, or with `TB`, `BT` or `RL`, keeps the zones as columns. So does one whose positions already stand that way, until it is laid out again.
 
@@ -350,7 +350,7 @@ The `gcp.*` container types are Google Cloud's groups, as Google's Architecture 
 
 `gcp.project` is a light gray panel with its title at the top center, or at the top left where the layout moves it; `gcp.region` a gray box; `gcp.subnet` a dashed box; `gcp.tier` and `gcp.instanceGroup` white boxes; `gcp.onPremises` a beige box.
 
-`gcp.vpc` is a spanning frame round its subnets, drawn dashed across their Regions with a bold title. `gcp.zone` is a spanning frame round the nodes in one zone of a Region, drawn as a strip under each node it spans with its title in it, colored by its order among the Region's zones; each node it spans is 30 px taller for its strip. `gcp.instanceGroup` names its kind in its other top corner: `Regional MIG` when zones put its nodes in two or more zones, `Zonal MIG` in one.
+`gcp.vpc` is a spanning frame around its subnets, drawn dashed across their Regions with a bold title. `gcp.zone` is a spanning frame around the nodes in one zone of a Region, drawn as a strip under each node it spans with its title in it, colored by its order among the Region's zones; each node it spans is 30 px taller for its strip. `gcp.instanceGroup` names its kind in its other top corner: `Regional MIG` when zones put its nodes in two or more zones, `Zonal MIG` in one.
 
 In a document with `gcp.*` frames or nodes with `gcp:` icons, and no `aws.*` frames or nodes with `aws:` icons, the reference engine draws every edge as Google's connector (5.3). The connector is `#202124` at 2 px with rounded bends, and its `openTriangle` arrowheads are Google's open chevron. An edge's `style.stroke`, `style.strokeWidth` and `style.dash` apply as on any edge. Where `#202124` reads below 3:1 on the canvas, the line outside Google's filled groups takes the edge color the document's `palette` or the reference engine's theme gives it.
 
@@ -393,7 +393,7 @@ In an `architecture` document, or one without a family, the reference engine als
 - a card in a zone column, whose width the zone column sets, and a stacked card (`style.multiple`), which keeps the width its copy needs, are left out of the one width;
 - an edge label keeps a floor where the drawing leaves room: 10 px from every other line and from every card but its edge's ends, at least twice as near its own line as any other, and out of a frame's title row.
 
-Their `layout` is a minimum. A project, or a `generic` frame round whole Regions, is read through for its Regions, and its box is fitted round them and the members it lists itself. Any other frame between the presets is laid out as a generic frame is, with the presets inside it. A generic frame round cards, such as a GKE cluster or a service perimeter, keeps a lane beside or under its cards for a line from one of its cards to a card outside it when another card of the frame is in the line's way, in a top-to-bottom diagram, and the lane over its cards for a second such line that would cross the first in one lane, which runs 16 px under the frame's title. A line that ends on such a frame, from an item above it, lands on the frame's top 16 px clear of its title where it can drop straight under the item. The lane opens in a new layout and after an `autoLayout` without `elements`; a saved frame keeps its box and its cards. A node an edit adds takes its place in its row or zone column, and what lies past the growth moves. A line an edit adds between an item above a `gcp.vpc` band and one below it, not between two items of one Region or between two items outside the boundary, grows the band and the frames around it on the side of its first Region. No node moves. A Region with no subnet widens on its title's side when the lines into a card from a global item above the Regions leave the card's top no place clear of the title; what lies past the growth moves.
+Their `layout` is a minimum. A project, or a `generic` frame around whole Regions, is read through for its Regions, and its box is fitted around them and the members it lists itself. Any other frame between the presets is laid out as a generic frame is, with the presets inside it. A generic frame around cards, such as a GKE cluster or a service perimeter, keeps a lane beside or under its cards for a line from one of its cards to a card outside it when another card of the frame is in the line's way, in a top-to-bottom diagram, and the lane over its cards for a second such line that would cross the first in one lane, which runs 16 px under the frame's title. A line that ends on such a frame, from an item above it, lands on the frame's top 16 px clear of its title where it can drop straight under the item. The lane opens in a new layout and after an `autoLayout` without `elements`; a saved frame keeps its box and its cards. A node an edit adds takes its place in its row or zone column, and what lies past the growth moves. A line an edit adds between an item above a `gcp.vpc` band and one below it, not between two items of one Region or between two items outside the boundary, grows the band and the frames around it on the side of its first Region. No node moves. A Region with no subnet widens on its title's side when the lines into a card from a global item above the Regions leave the card's top no place clear of the title; what lies past the growth moves.
 
 In the reference engine, lanes run along the flow and stack across it, in the order the pool's `children` list them, and every node a lane lists is placed inside it. A pool's `laneDirection` sets the flow: left to right for `vertical`, top to bottom for `horizontal`, winning over the document's direction when the two disagree. Without `laneDirection`, lanes stack across the document's direction. A pool's or lane's `layout` is a minimum: they grow to hold their members. A `fragment` frame is a sequence diagram's combined fragment: its `extensions.operator` (such as `alt`, `loop` or `opt`) is drawn in its corner, and `ref` is drawn when it is absent. Its `children` are the messages and notes it holds, and the fragments nested in it. In a sequence diagram the reference engine lays a fragment out with its rows, from its first message or note to its last, and ignores its `layout`. Each operand after the first starts at a message or note in the fragment, after its first row (`extensions.operands`, 8), and is drawn as a dashed line above that row with its guard under it, for every operator.
 
@@ -407,7 +407,7 @@ A `layer` frame is one row of a stack. In an `architecture` document, or one wit
 
 Only the first stack of a document is arranged. A `layer` frame with a `layout` of its own keeps that box and is placed as a `generic` frame; the reference validator notes it at info level (`LAYER_HAS_LAYOUT`). A `layer` frame inside a pool, lane or fragment, inside a frame a cloud preset arranges, in a second stack, or in a document of another family is placed as a `generic` frame, with the warning `LAYER_NOT_ARRANGED`. One inside another `layer` is a sub-group of it. The layers' order is the listing's, never the lines'. A card an edit adds to a stored stack, or moves into a layer, stands in that layer's row. A layer that grows for a card an edit adds (a new row, a taller card) moves the layers after it along by the growth, and a layer that is added moves them by its depth and a gap. A card that grows wider moves the cards after it in its row over, and so does a sub-group that grows wider for a card added to it. A card in no layer that stands after the stack moves along with them, and the other stored cards keep their places among themselves. `autoLayout` with `elements` places those cards in their layers' rows; without `elements` it arranges the stack again.
 
-In a sequence diagram the reference engine draws a frame of any other `containerType` by what its `children` hold, at any depth, and ignores its `layout`. One that holds participants (5.2) is a participant box: a bordered rectangle round their columns, from above their heads to below their feet, with its `title` centered above the heads. One that holds messages, notes, `fragment` frames or other bands is a highlight band: a filled rectangle behind those rows, from its first row to its last, with its `title` at its top-left. A band's `style.fill` is its color, and without one it takes a faint tint. A frame that holds both, or neither, isn't drawn (`FAMILY_SEQ_FRAME_MIXED`, `FAMILY_SEQ_EMPTY_FRAGMENT`). Participant boxes don't nest or overlap: of two that share a lifeline, the one that holds the other is drawn, or else the earlier in `elements` (`FAMILY_SEQ_BOX_NESTED`). Bands and fragments nest in each other.
+In a sequence diagram the reference engine draws a frame of any other `containerType` by what its `children` hold, at any depth, and ignores its `layout`. One that holds participants (5.2) is a participant box: a bordered rectangle around their columns, from above their heads to below their feet, with its `title` centered above the heads. One that holds messages, notes, `fragment` frames or other bands is a highlight band: a filled rectangle behind those rows, from its first row to its last, with its `title` at its top-left. A band's `style.fill` is its color, and without one it takes a faint tint. A frame that holds both, or neither, isn't drawn (`FAMILY_SEQ_FRAME_MIXED`, `FAMILY_SEQ_EMPTY_FRAGMENT`). Participant boxes don't nest or overlap: of two that share a lifeline, the one that holds the other is drawn, or else the earlier in `elements` (`FAMILY_SEQ_BOX_NESTED`). Bands and fragments nest in each other.
 
 ### 5.6 Text
 
@@ -478,7 +478,7 @@ When it stores the document, it writes each box it chose into the node's `layout
 - in the layered layout (3.4), outside AWS's and Google's arrangements and a stack of layers (5.5), a node an edit adds to a crowded frame without a `layout` grows the frame, and what lies past the frame moves across the flow (6.6);
 - in a stack of layers (5.5), a layer grows for a card an edit adds to it or moves into it, or an edit adds a layer, and what lies after it moves along by the growth; the card stands in that layer's row;
 - in an AWS diagram, a node an edit adds grows its row or column, and a spanning frame an edit adds grows every zone for its header (5.5);
-- in an AWS diagram with the zones as columns, the room round a tier frame (a `generic` frame round subnets next to each other in one zone's rows) narrows a gap round the VPC's zones, and the gap gets back what the tier took, up to the room a fresh layout keeps there (5.5);
+- in an AWS diagram with the zones as columns, the room around a tier frame (a `generic` frame around subnets next to each other in one zone's rows) narrows a gap around the VPC's zones, and the gap gets back what the tier took, up to the room a fresh layout keeps there (5.5);
 - in an AWS diagram with the zones as columns, an edit that places nodes in or joined to a Region's column, or adds an edge into it, can move the column right to keep a labeled line into it clear (5.5);
 - in a Google Cloud diagram, what an edit adds, or a group title it widens, grows a row, a zone column, a Region or a project's box, or opens a gap between two Regions, two projects or two zone columns, and what lies past the growth moves (5.5);
 - in a Google Cloud diagram, a card an edit adds to a Region's rows of cards joins a row, and the cards after it in that row move along when its place is too small (5.5);
@@ -496,7 +496,7 @@ Room for a label on an edit works as follows. An edit asks for the room when it 
 - The nodes whose center lies past the line's two nodes move along the direction the line runs, by the room the label lacks and no further, so rows and columns stay aligned. A frame with its own `layout` moves with its members or grows on its far side, and a frame fitted to its members follows them.
 - It applies in architecture, flowchart, workflow, entityRelationship and uiflow diagrams, and in diagrams without a family; not in AWS or Google Cloud, sequence, org chart or network diagrams. AWS and Google Cloud keep their own room rules (5.5).
 - It applies to a line whose two nodes face each other: one after the other along the flow, or side by side in one rank, with some overlap across the line. A line with a bend between its ends, the ends apart on both axes, keeps the place it has.
-- The reference engine declines, and moves nothing, in a document with pools, lanes or `layer` frames, when another node lies between the two ends, when the move would shift more than 40 nodes, and when the move would not give the label a clean place or would leave the picture worse: another label would lose its place, a new warning would appear, or a line would take a much longer way round.
+- The reference engine declines, and moves nothing, in a document with pools, lanes or `layer` frames, when another node lies between the two ends, when the move would shift more than 40 nodes, and when the move would not give the label a clean place or would leave the picture worse: another label would lose its place, a new warning would appear, or a line would take a much longer way around.
 
 When it declines, the label keeps the place it has, and the reference service returns the `info` note `LABEL_ROOM_NOT_OPENED` for the line. An edit gets the note for those reasons. An `autoLayout` that lists the line gets one of three results: the room opens and the nodes move, nothing changes because the label has a clean place, or the note with its reason. The note also covers a line with a bend, no label, an end that isn't a placed node, a self-loop, and a layout the feature doesn't apply to.
 
@@ -505,7 +505,7 @@ A node an edit adds with lines to placed nodes stands in a column (a row, when t
 - Fed by a node in one column and feeding a node in the next, it gets a column between them. What lies past it moves once along the flow, by the node's size plus the gaps its labels need. Nothing before it moves.
 - With lines to nodes in different columns, it stands after the latest column that feeds it and before the earliest column it feeds. Within that span it takes the existing column nearest the middle of the positions its lines would give it. Fed from two columns, it stands in the column past the later one. Feeding two columns, it stands in the column before the earlier one.
 - Joining a column whose gaps are too narrow for its labels on both sides, fed on one side and feeding on the other, it opens both gaps by moving what lies past each along the flow, never back. In a pool or lane it opens neither.
-- It isn't placed on a straight line saved between two nodes level with each other across its column (the same row, or the same column when the flow runs top to bottom or bottom to top): it stands just off the line, so the line needs no detour round it. A line that already bends isn't counted.
+- It isn't placed on a straight line saved between two nodes level with each other across its column (the same row, or the same column when the flow runs top to bottom or bottom to top): it stands just off the line, so the line needs no detour around it. A line that already bends isn't counted.
 - A node with one line stands in the column beside its neighbor. When its column has no free place near its neighbors, it takes the nearest free one, which can be past the nodes already there, so its lines can be longer than the gap between columns.
 - An edit that adds no node, such as a recolor, moves no node for a column.
 
@@ -519,7 +519,7 @@ When a create or an edit makes a placed node more than 1 px larger than its stor
 
 A node whose label wraps (`textStyle.wrap` is `word` or `character`) keeps its width instead, and its label wraps to fit. With `autoSize: "content"`, the reference engine also gives it the height its wrapped label and icon need, growing it down from its top edge, and the stored `height` stays the minimum. `content` changes nothing for a label set to `auto` or `none`, or for nodes that lay out their own text: org chart people and roles, UI flow screens and modals, ER tables with columns, sequence nodes, workflow events and gateways, and UI flow entry and exit points.
 
-A workflow event or gateway, a UI flow entry or exit point and a node that draws its icon alone dock their edges on a box smaller than the one they draw: the shape or the icon, with the label's room round it. The same holds for a card a `gcp.zone` spans, which is drawn with a strip under it (5.5). For these the reference engine stores a drawn size only where it places or moves the node, an edit measures the node again, or the growth pushes a neighbor or a frame border, and an `offset` on their edge ends is a fraction of that smaller box. A Google Cloud card drawn as a stack (`style.multiple`) keeps its stored size, and the reference engine adds the copy's room on every layout. Sequence nodes and nodes placed with a relative `layout` store no drawn size.
+A workflow event or gateway, a UI flow entry or exit point and a node that draws its icon alone dock their edges on a box smaller than the one they draw: the shape or the icon, with the label's room around it. The same holds for a card a `gcp.zone` spans, which is drawn with a strip under it (5.5). For these the reference engine stores a drawn size only where it places or moves the node, an edit measures the node again, or the growth pushes a neighbor or a frame border, and an `offset` on their edge ends is a fraction of that smaller box. A Google Cloud card drawn as a stack (`style.multiple`) keeps its stored size, and the reference engine adds the copy's room on every layout. Sequence nodes and nodes placed with a relative `layout` store no drawn size.
 
 In a Google Cloud diagram, the reference engine doesn't draw cards at one width again on an edit (5.5): a card the edit leaves alone keeps its width, and a card it adds outside a zone column takes the width its own label needs. A layout of every node, such as `autoLayout` without `elements`, draws the cards that stand together at one width again.
 
@@ -535,7 +535,7 @@ When a placed node is drawn bigger than its stored box, whatever the reason (a n
 
 A frame without a `layout` fits around its members every time the document is laid out, and the reference engine stores it without a `layout`. It doesn't move placed members to fit, with one exception. When an edit puts placed nodes in a frame or takes them out of one (`createFrame` around them, or deleting their frame), and keeping them where they are would make a frame without a `layout` overlap another frame or a node that isn't its member, or make one of them overlap a frame that doesn't hold it, the reference engine places those nodes again (6.4). A frame with a `layout` keeps that box, except that it grows where a member that grew or was pushed would cross its border (6.5); a pool's or lane's `layout` is a minimum, and they always grow to hold their members. In a pool, a node an edit adds takes a free place in its column inside its lane; when there is none, the lane grows and what lies past it moves across the flow. A node an edit adds between two placed columns of a pool, fed by a node in one and feeding a node in the next, opens a column: that column and what lies past it move along the flow, in every lane. A placed node an edit moves into a lane is placed again there, in its column. `autoLayout` without `elements` drops the `layout` of most frames (10.6). A member outside a frame's box for any other reason gets a warning (`NODE_OUTSIDE_FRAME`), except in a pool or lane.
 
-In the layered layout (3.4), outside AWS's and Google's arrangements and a stack of layers (5.5), a node an edit adds to a frame goes inside it. Each frame round it without a `layout` grows to hold it with its padding and title. Where no place keeps those frames clear of the frames and nodes beside them, the node goes past the frame's other members in its column. What lies past the frame's far border then moves across the flow by the growth.
+In the layered layout (3.4), outside AWS's and Google's arrangements and a stack of layers (5.5), a node an edit adds to a frame goes inside it. Each frame around it without a `layout` grows to hold it with its padding and title. Where no place keeps those frames clear of the frames and nodes beside them, the node goes past the frame's other members in its column. What lies past the frame's far border then moves across the flow by the growth.
 
 The canvas size is a minimum (3.2).
 
@@ -651,9 +651,9 @@ An edit is an operation envelope:
 |---|---|---|
 | `schemaVersion` | Yes | `"0.1"`. |
 | `sceneId` | Yes | The diagram's `scene.id`. |
-| `baseRevision` | Yes | The revision the edit was planned against (section 12). |
+| `baseRevision` | Yes | The number of the version the edit was planned against (section 12). |
 | `ops` | Yes | The operations, applied in order. |
-| `message` | No | One line saying what the edit does, at most 500 characters, kept with the revision it makes. |
+| `message` | No | One line saying what the edit does, at most 500 characters, kept with the version it makes. |
 | `requestId` | No | The client's ID for this edit, for safe retries: 1 to 255 printable ASCII characters, no spaces. |
 | `extensions` | No | An open object. |
 
@@ -684,11 +684,11 @@ An implementation applies the operations in order, each to the document that the
 | `moveElement` doesn't name an edge. | `MOVE_NOT_SUPPORTED` |
 | `moveElement` doesn't name an element with a relative layout. | `MOVE_NOT_ALLOWED_FOR_RELATIVE_LAYOUT` |
 | `restoreRevision` is the only operation in its envelope. | `RESTORE_NOT_ALONE` |
-| `restoreRevision` names a revision of 1 or more, and that revision exists. | `RESTORE_REVISION_INVALID`, `REVISION_NOT_FOUND` |
+| `restoreRevision` names a revision number of 1 or more, and that version exists. | `RESTORE_REVISION_INVALID`, `REVISION_NOT_FOUND` |
 
 The reference engine also refuses moves and resizes it would undo, with the codes in 10.5.
 
-The document an edit produces is a document like any other, and the rules of section 9 apply to it. An implementation MUST NOT apply an edit whose result breaks a rule of 9.2 that the document it ran on didn't break, and rejects it with that rule's error code. An error the document already had doesn't block an edit that leaves it as it was. The reference engine checks the result as the operations left it, before it places nodes. A `restoreRevision` brings back an earlier revision exactly, and its result isn't checked.
+The document an edit produces is a document like any other, and the rules of section 9 apply to it. An implementation MUST NOT apply an edit whose result breaks a rule of 9.2 that the document it ran on didn't break, and rejects it with that rule's error code. An error the document already had doesn't block an edit that leaves it as it was. The reference engine checks the result as the operations left it, before it places nodes. A `restoreRevision` brings back an earlier version exactly, and its result isn't checked.
 
 ### 10.3 Creating elements
 
@@ -696,7 +696,7 @@ The document an edit produces is a document like any other, and the rules of sec
 
 `createEdge` adds an edge. Required: `id`, `from` and `to`. Optional: `name`, `zIndex`, `locked`, `visible`, `style`, `label`, `textStyle`, `edgeType`, `endpoints`, `router`, `waypoints`, `step`, `stepText`, `emphasis`, `after` or `before`, `metadata` and `extensions`. Missing arrowheads come from `edgeType`, as in a document (5.3).
 
-`createFrame` adds a frame. Required: `id`, and `children` (at least one) or `spans` (at least one), which makes a spanning frame (5.5). A `createFrame` with `spans` MUST NOT have `children` or `frame`. Optional: `name`, `zIndex`, `locked`, `visible`, `style`, `title`, `icon`, `layout`, `containerType`, `laneDirection`, `frame`, `metadata` and `extensions`. Without a `layout`, the frame fits around its members (6.6). `frame`, the ID of a frame, appends the new frame to that frame's `children`, so a lane goes after a pool's other lanes, and removes from that frame's `children` each element the new frame lists in its own, so each stays in one frame. A nested `fragment` frame deleted and created again in one envelope, with `frame` naming the fragment that held it, therefore goes back round its rows.
+`createFrame` adds a frame. Required: `id`, and `children` (at least one) or `spans` (at least one), which makes a spanning frame (5.5). A `createFrame` with `spans` MUST NOT have `children` or `frame`. Optional: `name`, `zIndex`, `locked`, `visible`, `style`, `title`, `icon`, `layout`, `containerType`, `laneDirection`, `frame`, `metadata` and `extensions`. Without a `layout`, the frame fits around its members (6.6). `frame`, the ID of a frame, appends the new frame to that frame's `children`, so a lane goes after a pool's other lanes, and removes from that frame's `children` each element the new frame lists in its own, so each stays in one frame. A nested `fragment` frame deleted and created again in one envelope, with `frame` naming the fragment that held it, therefore goes back around its rows.
 
 `createText` adds a text element (5.6). Required: `id`, `text` and `layout`. Optional: `name`, `zIndex`, `locked`, `visible`, `style`, `textStyle`, and `metadata` and `extensions`, which become the element's.
 
@@ -779,12 +779,12 @@ A `layoutStrategy`, `diagramFamily` or `extensions.layoutHints` that differs fro
 
 ### 10.9 History
 
-`restoreRevision` makes the next revision's content equal to an earlier revision's. It MUST be the only operation in its envelope. Give exactly one of:
+`restoreRevision` makes the next version's content equal to an earlier version's. It MUST be the only operation in its envelope. Give exactly one of:
 
 - `revision`, a revision number, 1 or more;
-- `asOf`, a date (`2026-06-30`, meaning the end of that day in UTC) or an ISO 8601 timestamp with an offset (`2026-06-30T14:00:00Z`), meaning the revision that was current at that instant.
+- `asOf`, a date (`2026-06-30`, meaning the end of that day in UTC) or an ISO 8601 timestamp with an offset (`2026-06-30T14:00:00Z`), meaning the version that was current at that instant.
 
-The restored content is the earlier revision's exactly, node positions included. History isn't rewritten: the revisions in between stay as they were (section 12).
+The restored content is the earlier version's exactly, node positions included. History isn't rewritten: the versions in between stay as they were (section 12).
 
 ## 11. The stored form
 
@@ -804,35 +804,35 @@ The reference engine stores documents with their defaults written in, and return
 
 What the engine infers for ER edge ends (5.3) isn't stored.
 
-## 12. Revisions
+## 12. Versions
 
 ### 12.1 Numbering
 
-A stored diagram has a history of revisions numbered from 1. Storing a new diagram makes revision 1. Each edit that changes the diagram makes the next number. An edit never changes an existing revision: going back to earlier content makes a new revision (10.9).
+A stored diagram has a history of versions numbered from 1. Storing a new diagram makes version 1. Each edit that changes the diagram makes the next number. An edit never changes an existing version: going back to earlier content makes a new version (10.9).
 
-### 12.2 The base revision
+### 12.2 The base version
 
-`baseRevision` names the revision the edit was planned against. An implementation MUST NOT apply an edit to any other revision.
+`baseRevision` names the version the edit was planned against. An implementation MUST NOT apply an edit to any other version.
 
-When `baseRevision` is the current revision, the edit applies to it. When it isn't, the reference engine applies the edit to revision `baseRevision` instead and compares the result with the current revision:
+When `baseRevision` names the current version, the edit applies to it. When it isn't, the reference engine applies the edit to version `baseRevision` instead and compares the result with the current version:
 
-- If the result is the current content, the edit is already there, most often because an earlier attempt of the same edit landed. The edit succeeds, makes no revision, and returns the current revision. Where the engine placed nodes is left out of this comparison, so a retry still matches when its nodes were placed differently.
-- Otherwise the edit is rejected as a conflict, with the code `REVISION_CONFLICT`, and nothing changes. Read the current revision, plan the edit again against it, and send it with the new `baseRevision`.
+- If the result is the current content, the edit is already there, most often because an earlier attempt of the same edit landed. The edit succeeds, makes no version, and returns the current version. Where the engine placed nodes is left out of this comparison, so a retry still matches when its nodes were placed differently.
+- Otherwise the edit is rejected as a conflict, with the code `REVISION_CONFLICT`, and nothing changes. Read the current version, plan the edit again against it, and send it with the new `baseRevision`.
 
-A `baseRevision` above the current revision is always a conflict. Revision numbers start at 1, and so does `baseRevision`.
+A `baseRevision` above the current version is always a conflict. Versions are numbered from 1, so `baseRevision` is at least 1.
 
 ### 12.3 Retries with `requestId`
 
-A `requestId` names one edit, and MUST be unique within its diagram. The reference engine records it with the revision its edit made, for the life of the diagram, and checks it before `baseRevision`:
+A `requestId` names one edit, and MUST be unique within its diagram. The reference engine records it with the version its edit made, for the life of the diagram, and checks it before `baseRevision`:
 
-- When an edit with the same `requestId` already made a revision, and the two edits are the same (the same `baseRevision`, `ops` and `message`), the retry returns that revision and makes no new one.
+- When an edit with the same `requestId` already made a version, and the two edits are the same (the same `baseRevision`, `ops` and `message`), the retry returns that version and makes no new one.
 - When the edits differ, the retry MUST be rejected, with the code `REQUEST_ID_REUSED`.
 
-An edit that made no revision records nothing, so its `requestId` stays free.
+An edit that made no version records nothing, so its `requestId` stays free.
 
 ### 12.4 Edits that change nothing
 
-An edit whose result has the same content as its base revision makes no revision. It succeeds and returns the current revision. In the reference engine this covers edits that set fields to the values they have, an `autoLayout` that places every node where it was, and a restore of the current content. An edit that changes a node's `locked` makes a revision even when nothing else changes (5.1, 10.6).
+An edit whose result has the same content as its base version makes no version. It succeeds and returns the current version. In the reference engine this covers edits that set fields to the values they have, an `autoLayout` that places every node where it was, and a restore of the current content. An edit that changes a node's `locked` makes a version even when nothing else changes (5.1, 10.6).
 
 Two documents have the same content when their stored forms (section 11), without `computed`, have the same canonical JSON under [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785). The reference engine compares the SHA-256 hashes of those canonical forms.
 
@@ -853,6 +853,6 @@ The reference engine ignores a document's `computed` without checking it, and wo
 
 ## 14. The reference implementation
 
-Zindex runs the reference implementation of DSP as a hosted service. Its engine validates documents, lays them out, draws them, applies edits and keeps every revision. Its layout and drawing algorithms aren't part of this spec, and the engine and the service are closed source. The schemas it validates against are the files in this repository, served at their `$id` URLs.
+Zindex runs the reference implementation of DSP as a hosted service. Its engine validates documents, lays them out, draws them, applies edits and keeps every version. Its layout and drawing algorithms aren't part of this spec, and the engine and the service are closed source. The schemas it validates against are the files in this repository, served at their `$id` URLs.
 
 The service's own documentation, which covers its API, limits and rendering, is at <https://zindex.ai/docs/>.

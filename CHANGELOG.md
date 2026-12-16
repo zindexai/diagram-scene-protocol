@@ -2,6 +2,10 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.9.3
+
+Changed: wording only. The spec and the schemas' descriptions say "version" for a saved state of a document and keep "revision" for the field and its number, so section 12 is now "Versions" and 12.2 "The base version". They say "around" where they said "round", "the engine" where they named one of its parts, and "such as" for "e.g.". The older entries below are reworded the same way. No field, value, default or requirement changed.
+
 ## v13.9.2
 
 Changed: the schemas' description of `laneDirection` (5.5) says phases divide the flow into stages. It used to call them "lanes along the flow" right after saying that lanes run along the flow, which read as a contradiction. Lanes run along the flow and stack across it, as before, and phases are still not supported. No field, value or default changed.
@@ -104,7 +108,7 @@ Added: `theme`, a top-level field (3.1, 3.5), and `updateScene`'s `theme` (10.8)
 
 Added: `updateScene`'s `canvas.background` takes `null`, which removes the canvas color (10.8). Before, it could only be replaced.
 
-Changed: `updateScene`'s `canvas` takes `width`, `height`, `background`, `grid` and `snap`, and any other key makes the envelope invalid (10.8). Before, the schema accepted any key there, and `grid` and `snap` were merged without being listed.
+Changed: `updateScene`'s `canvas` takes `width`, `height`, `background`, `grid` and `snap`, and any other field makes the envelope invalid (10.8). Before, the schema accepted any field there, and `grid` and `snap` were merged without being listed.
 
 Added: the reference engine's warning `DARK_DESIGN_ON_LIGHT_THEME`, for a document drawn in `clean` whose colors were made for a dark canvas (3.5).
 
@@ -120,7 +124,7 @@ Changed: the reference engine paints the canvas the document sets in every theme
 
 ## v10.4.0
 
-Changed: in an `architecture` document, or one without a family, whose `layoutStrategy.direction` is `LR`, the reference engine lays AWS's groups out as AWS's left-to-right reference diagrams draw them (5.5). A VPC's Availability Zones are rows, one above another, and its subnets are columns shared by every zone, public first. AWS Cloud's and a Region's other members stand in a column before or after what the frame holds, by the direction of their edges. Every zone keeps room between its title and its subnets for the header of a tier or a spanning frame round them. No direction, `TB`, `BT` or `RL` keeps the zones as columns, and so does a document whose positions already stand that way, until it is laid out again. Before, every direction drew the zones as columns. No input field or value changed.
+Changed: in an `architecture` document, or one without a family, whose `layoutStrategy.direction` is `LR`, the reference engine lays AWS's groups out as AWS's left-to-right reference diagrams draw them (5.5). A VPC's Availability Zones are rows, one above another, and its subnets are columns shared by every zone, public first. AWS Cloud's and a Region's other members stand in a column before or after what the frame holds, by the direction of their edges. Every zone keeps room between its title and its subnets for the header of a tier or a spanning frame around them. No direction, `TB`, `BT` or `RL` keeps the zones as columns, and so does a document whose positions already stand that way, until it is laid out again. Before, every direction drew the zones as columns. No input field or value changed.
 
 Changed: in an `architecture`, `entityRelationship` or `network` document, or one without a family, an edge that leaves a node where a fan-out's shared trunk leaves, runs along the trunk and first turns where it splits is one of the fork's branches when it matches the trunk's edges at its start (5.3, 13). It leaves by the trunk's point, and the fork keeps one dot. An edge that leaves a table row, has an `anchor` at its start, or is one of several parallel edges between the same two nodes doesn't join. Before, the reference engine could give it a point of its own, a few pixels from the trunk's. No input field or value changed.
 
@@ -174,7 +178,7 @@ Changed: in a stack of `layer` frames, the reference engine keeps room for a lay
 
 Changed: in a diagram with pinned cards (cards with a `layout` of their own), the reference engine arranges a stack of `layer` frames none of whose cards has a `layout` as a new layout arranges it, and the pinned cards outside the stack stay where they are (5.5). A first save, or an edit that creates the stack's cards, is such a case. The stack stands `layoutStrategy.nodeSpacing` clear of the pinned cards, or 56 px if that is more. It stands after the pinned cards with more lines into it than out of it. With none of those, it stands before the other pinned cards it has lines with, and otherwise past them all. A `layer` with a `layout` of its own divides the stack: the layers listed before it stand before it, and the layers listed after it stand after it. These cards were placed next to their neighbors before, which could leave them in each other's frames. No input field or value changed.
 
-Changed: in a stack of `layer` frames, a line between two cards of the stack stays inside the stack (5.5). It stays at least 16 px inside the stack's left and right borders, or its top and bottom borders in a stack of columns. A layer that such a line passes through without ending in it keeps at least 32 px between the frame fitted round its cards and the stack's right border, or its bottom border in a stack of columns. Every layer widens to give it, unless another layer already reaches that far. A line with a card outside the stack at either end isn't held between the borders. A saved stack with such a line is drawn with its layers wider on the right, or at the bottom in a stack of columns, on any draw. No card moves. Before, such a line could run down the outside of the stack's frames. No input field or value changed.
+Changed: in a stack of `layer` frames, a line between two cards of the stack stays inside the stack (5.5). It stays at least 16 px inside the stack's left and right borders, or its top and bottom borders in a stack of columns. A layer that such a line passes through without ending in it keeps at least 32 px between the frame fitted around its cards and the stack's right border, or its bottom border in a stack of columns. Every layer widens to give it, unless another layer already reaches that far. A line with a card outside the stack at either end isn't held between the borders. A saved stack with such a line is drawn with its layers wider on the right, or at the bottom in a stack of columns, on any draw. No card moves. Before, such a line could run down the outside of the stack's frames. No input field or value changed.
 
 ## v9.18.0
 
@@ -186,7 +190,7 @@ Changed: a Google Cloud Region keeps 24 px under the lowest card, row of items o
 
 Changed: a labeled line that runs straight between matching rows of two neighboring Google Cloud Regions opens the gap between them to the label's width plus its room (5.5). The room is 24 px or more, and the gap stays as it is when the label already fits on a stretch of the line. The gap doesn't open for a line between different rows, past a card, past a Region or into a Region with no subnet. An edit that labels such a line moves the second Region, and what lies right of it, right by what the gap opens. No input field or value changed.
 
-Changed: a line that drops through a project's own row, or the row `gcp.cloud` lists, makes the row stand aside (5.5). The items in its way move 16 px past it, and the box grows when the row then runs past it. A line added to a saved diagram moves no saved card. The router draws it round the row's cards, and `autoLayout` stands the row aside. No input field or value changed.
+Changed: a line that drops through a project's own row, or the row `gcp.cloud` lists, makes the row stand aside (5.5). The items in its way move 16 px past it, and the box grows when the row then runs past it. A line added to a saved diagram moves no saved card. The engine draws it around the row's cards, and `autoLayout` stands the row aside. No input field or value changed.
 
 Changed: a project's title stands at its top center (5.5). It moves to its top left when a line between an item above it and a card under it would run down closer than 16 px to it and the top left is clear of such lines. A project with an `icon`, or no wider than its title needs, keeps its title where it is. Every layout decides it again from the places of the cards. No input field or value changed.
 
@@ -206,7 +210,7 @@ Changed: when an edit changes what a placed node shows, the reference engine mea
 
 Changed: an `anchor` with a `side` and no `offset` leaves the place on that side to the reference engine (5.3). Where the two sides face each other and their faces overlap it lines the ends up so the line is straight, it spreads ends that share the side, and it slides a straight line past the title of a frame it enters, as it does for an edge with no anchor. An `offset` still places the end. No input field or value changed.
 
-Changed: in a top-to-bottom Google Cloud diagram, a line that ends on a generic frame round cards, from an item above it, lands on the frame's top 16 px clear of the frame's title where it can drop straight under the item. Where the title leaves no such place, or the item has other lines down, it lands where the router puts it. The lane over the frame's cards for a second line runs 16 px under the title (5.5). No input field or value changed.
+Changed: in a top-to-bottom Google Cloud diagram, a line that ends on a generic frame around cards, from an item above it, lands on the frame's top 16 px clear of the frame's title where it can drop straight under the item. Where the title leaves no such place, or the item has other lines down, it lands where the engine puts it. The lane over the frame's cards for a second line runs 16 px under the title (5.5). No input field or value changed.
 
 Changed: the reference engine keeps a stored stack of `layer` frames stacked when an edit changes it (5.5, 6.4, 6.5, 10.6). A card an edit adds to a layer, or moves into one, stands in that layer's row; a layer that grows, or is added, moves the layers after it along by the growth; a card that grows keeps the edge of its row nearest the start of the stack. `autoLayout` with `elements` places a card of a stack in its layer's row (10.6). A card added to a stored stack was placed by the layout's general rules before. No input field or value changed.
 
@@ -218,7 +222,7 @@ Added: the `layer` container type (5.5). In an `architecture` document, or one w
 
 ## v9.11.1
 
-Changed: in a top-to-bottom Google Cloud diagram, a generic frame round cards, such as a GKE cluster or a service perimeter, keeps a lane beside or under its cards for a line from one of its cards to a card outside the frame when another card of the frame is in the line's way (5.5). The line runs in the lane clear of the cards and the frame's border. The lane opens in a new layout and after an `autoLayout` without `elements`; a saved diagram keeps its frames and cards as they are. No input field or value changed.
+Changed: in a top-to-bottom Google Cloud diagram, a generic frame around cards, such as a GKE cluster or a service perimeter, keeps a lane beside or under its cards for a line from one of its cards to a card outside the frame when another card of the frame is in the line's way (5.5). The line runs in the lane clear of the cards and the frame's border. The lane opens in a new layout and after an `autoLayout` without `elements`; a saved diagram keeps its frames and cards as they are. No input field or value changed.
 
 ## v9.11.0
 
@@ -226,7 +230,7 @@ Changed: the reference engine wraps an edge label narrower, in at most three lin
 
 ## v9.10.0
 
-Changed: in a Google Cloud diagram, a project is one box round its Regions and the global items it lists itself, and the boxes of sibling projects don't overlap (5.5). A project's items stand over or under its own Regions. A row of them wider than the project's Regions widens the box, and the project after it moves right by the growth. A diagram saved on an earlier version keeps its places, unless an edit needs room. Its next edit also clears sibling projects' boxes saved overlapping: the project listed later, and what lies right of it, move right.
+Changed: in a Google Cloud diagram, a project is one box around its Regions and the global items it lists itself, and the boxes of sibling projects don't overlap (5.5). A project's items stand over or under its own Regions. A row of them wider than the project's Regions widens the box, and the project after it moves right by the growth. A diagram saved on an earlier version keeps its places, unless an edit needs room. Its next edit also clears sibling projects' boxes saved overlapping: the project listed later, and what lies right of it, move right.
 
 Changed: the cards a Google Cloud Region lists directly stand in rows by flow when one row would run wider than 1,400 px (5.5). Each card stands one row below the lowest card with an edge into it, and a row wider than 1,400 px wraps onto a further row. The cards of a row stand in an order chosen to cut the crossings between rows, not always to the fewest. Cards that fit one row stay in it, and a Region's subnets, tiers and zone columns are arranged as before. Cards that stand together in these rows are drawn at one width by the rule of 9.8.3, where their labels need nearly the same width. No input field or value changed.
 
@@ -268,7 +272,7 @@ Changed: in an AWS or Google Cloud diagram, when an edit makes a placed node big
 
 ## v9.3.1
 
-Added: Google Cloud's groups as `containerType` values: `gcp.cloud`, `gcp.project`, `gcp.region`, `gcp.vpc`, `gcp.zone`, `gcp.subnet`, `gcp.tier`, `gcp.instanceGroup` and `gcp.onPremises` (5.5). The reference engine draws each as Google's Architecture Center diagrams draw that group, in Google's colors on every canvas, with rounded corners and no icon. A frame's `style` overrides the preset, except on a zone. `gcp.cloud` draws Google's wordmark when it has no `icon` of its own and no title or the title `Google Cloud`. `gcp.vpc` and `gcp.zone` are spanning frames: a VPC is drawn round its subnets across their Regions, and a zone as a strip under each node it spans.
+Added: Google Cloud's groups as `containerType` values: `gcp.cloud`, `gcp.project`, `gcp.region`, `gcp.vpc`, `gcp.zone`, `gcp.subnet`, `gcp.tier`, `gcp.instanceGroup` and `gcp.onPremises` (5.5). The reference engine draws each as Google's Architecture Center diagrams draw that group, in Google's colors on every canvas, with rounded corners and no icon. A frame's `style` overrides the preset, except on a zone. `gcp.cloud` draws Google's wordmark when it has no `icon` of its own and no title or the title `Google Cloud`. `gcp.vpc` and `gcp.zone` are spanning frames: a VPC is drawn around its subnets across their Regions, and a zone as a strip under each node it spans.
 
 Added: three warnings (5.5): `GCP_GROUP_NESTING` for a preset where Google doesn't nest it; `GCP_GROUP_UNTYPED` for a frame titled like a Google Cloud group that holds `gcp:` icons and has no preset; and `GCP_FRAME_HIDES_GROUPS` for a generic frame that hides presets from Google's arrangement.
 
@@ -278,7 +282,7 @@ Added: Google's connector (5.5). In a document with Google's groups or nodes wit
 
 Changed: in a document with a `gcp.*` frame or a node whose `icon` is a `gcp:` key, an edge whose `edgeType` is absent, `default`, or an `er.*`, `network.*` or `org.*` type ends in `openTriangle`, the open arrow Google Cloud draws, unless it sets its own (5.3). As in a document with AWS's groups and icons, an arrowhead equal to the document's default is treated as absent, so adding or removing a document's Google Cloud groups and icons changes the arrowheads that weren't set.
 
-Changed: in the layered layout, outside AWS's and Google's arrangements, a node an edit adds to a frame goes inside it, and each frame round it without a `layout` grows to hold it with its padding and title (6.4, 6.6). Where no place keeps those frames clear of the frames and nodes beside them, the node goes past the frame's other members in its column. What lies past the frame's far border then moves across the flow by the growth. Before, the frames round it could grow over a node or a frame beside them. No input field or value changed.
+Changed: in the layered layout, outside AWS's and Google's arrangements, a node an edit adds to a frame goes inside it, and each frame around it without a `layout` grows to hold it with its padding and title (6.4, 6.6). Where no place keeps those frames clear of the frames and nodes beside them, the node goes past the frame's other members in its column. What lies past the frame's far border then moves across the flow by the growth. Before, the frames around it could grow over a node or a frame beside them. No input field or value changed.
 
 ## v9.2.0
 
@@ -331,7 +335,7 @@ The reference engine draws `sequence.boundary`, `sequence.control`, `sequence.en
 ## v8.35.0
 
 Changed: the reference engine's drawing of frames in `sequence` documents (5.5). No input field or value changed. Before, only `fragment` frames were laid out with the document's rows.
-- A frame of any other `containerType` whose `children` hold lifelines or actors is drawn as a participant box: a bordered rectangle round their columns, with its `title` centered above their heads.
+- A frame of any other `containerType` whose `children` hold lifelines or actors is drawn as a participant box: a bordered rectangle around their columns, with its `title` centered above their heads.
 - One whose `children` hold messages, notes, `fragment` frames or other bands is drawn as a highlight band: a filled rectangle behind those rows, in its `style.fill` or a faint tint, with its `title` at its top-left. Bands and fragments nest in each other.
 - Both ignore their `layout`. A frame that holds lifelines and rows isn't drawn (`FAMILY_SEQ_FRAME_MIXED`), nor is one that holds neither (`FAMILY_SEQ_EMPTY_FRAGMENT`). Of two boxes that share a lifeline one is drawn (`FAMILY_SEQ_BOX_NESTED`), and a lifeline between a box's lifelines that the box doesn't list is drawn inside it (`FAMILY_SEQ_BOX_SPLIT`).
 
@@ -358,7 +362,7 @@ Added: `extensions` on `updateScene` (10.8), which sets `autonumber`, `showLifel
 
 Changed: `step` is drawn in every family (5.3); before, a `sequence` document drew no badges and warned (`STEP_NOT_DRAWN`, removed). In a `sequence` document the badge is centered on the start of the message's arrow.
 
-Changed: `createFrame`'s `frame` takes each element the new frame lists out of that frame's `children` (10.3), so a nested `fragment` frame deleted and created again in one envelope goes back round its rows; before, its rows stayed in both frames (`MULTIPLE_FRAME_MEMBERSHIP`).
+Changed: `createFrame`'s `frame` takes each element the new frame lists out of that frame's `children` (10.3), so a nested `fragment` frame deleted and created again in one envelope goes back around its rows; before, its rows stayed in both frames (`MULTIPLE_FRAME_MEMBERSHIP`).
 
 Changed: the reference engine's drawing of `sequence` documents. No input field, value or rule changed beyond those above.
 - A lifeline whose first row is a `sequence.create` message arriving at it begins at that row, and one that a `sequence.destroy` message arrives at ends there with no foot bar (5.9). A lifeline used above its create message or below its destroy message is drawn full height on that side, with a warning (`FAMILY_SEQ_USED_BEFORE_CREATE`, `FAMILY_SEQ_USED_AFTER_DESTROY`).
@@ -393,13 +397,13 @@ Changed: descriptions only; no field, value or rule changed.
 ## v8.28.3
 
 Changed: the reference engine's layout and drawing. No input field, value or rule changed.
-- A tier, a `generic` frame round subnets next to each other in one Availability Zone's rows, is fitted as a group nested in the zone (5.5). Its border stands 20 px out from its subnets, and the zone's border 20 px out from it; v8.28.0 fitted it 10 px out, inside the zone's border. Every zone of a VPC that holds a tier starts its subnets 40 px in from its left and right borders, so the subnets keep one width and the zones one size.
+- A tier, a `generic` frame around subnets next to each other in one Availability Zone's rows, is fitted as a group nested in the zone (5.5). Its border stands 20 px out from its subnets, and the zone's border 20 px out from it; v8.28.0 fitted it 10 px out, inside the zone's border. Every zone of a VPC that holds a tier starts its subnets 40 px in from its left and right borders, so the subnets keep one width and the zones one size.
 - A step badge that stands opposite another badge across that badge's line moves beside its own line, where its line has a clean place (5.3).
 - Two lines that run along one side of a node from the same direction, into it or out of it, nest instead of crossing, where one run can move clear of nodes and other lines.
 - Outside `sequence` documents, an edge label keeps off a place where another line crosses its run and ends nearby in an arrowhead or ER glyph, where the run has room.
 - In an AWS diagram, an end leg moved apart from another line is never laid on another edge's line or left seeming to run through an icon.
 
-Changed: in an AWS diagram, the reference engine keeps the room round a tier frame, a `generic` frame round subnets next to each other in one zone's rows, when it lays out stored positions (6.4). Where the tier's padding or its header narrows a gap round the zones, the gap gets back what the tier took, up to the room a fresh layout keeps there, such as each side of a load balancer between two zones. What lies past the gap moves right or down by that much. It does so whether an edit adds the tier or the document was stored with one. A document stored with the tier drawn as a box still keeps its node positions until it is laid out again. No input field, value or rule changed.
+Changed: in an AWS diagram, the reference engine keeps the room around a tier frame, a `generic` frame around subnets next to each other in one zone's rows, when it lays out stored positions (6.4). Where the tier's padding or its header narrows a gap around the zones, the gap gets back what the tier took, up to the room a fresh layout keeps there, such as each side of a load balancer between two zones. What lies past the gap moves right or down by that much. It does so whether an edit adds the tier or the document was stored with one. A document stored with the tier drawn as a box still keeps its node positions until it is laid out again. No input field, value or rule changed.
 
 Changed: wording only; 6.4 lists the cases in which a stored position moves one to an item. No input field, value or rule changed.
 
@@ -410,15 +414,15 @@ Changed: descriptions only; no field, value or rule changed.
 
 Added: `step` and `stepText` on edges, `createEdge` and `updateEdge` (5.3, 10.3, 10.4). `step` is an integer from 1 to 99; `stepText`, the edge's line in the step list, needs `step`. On `updateEdge`, `stepText: null` removes the text and `step: null` removes both. The reference engine draws a numbered badge beside the start of each stepped edge's line, one for the edges with one step and one source, and lists the steps with text beside the drawing. It warns about a step in a `sequence` document, which it doesn't draw (`STEP_NOT_DRAWN`).
 
-Added: `spans` on frames, `createFrame` and `updateFrame` (5.5, 10.3, 10.4). A frame with `spans` instead of `children` is a spanning frame, drawn round the nodes and frames it names, outside the containment tree, such as an Auto Scaling group across Availability Zones. A frame needs `children` or `spans`; before, `children` was required. A spanning frame holds nothing, sits in no group or frame, and spans no other spanning frame (`SPAN_INVALID`), and each target must exist (`SPAN_TARGET_NOT_FOUND`, 9.2). In an edit, a target that nothing creates is `OP_TARGET_NOT_FOUND`, and `createFrame` with `spans` takes neither `children` nor `frame` (10.2). `deleteElement` drops what it removes from every `spans`, and removes a spanning frame left with no target (`SPAN_REMOVED`). The reference engine draws spanning frames in `architecture` documents and documents without a family, keeps room round their targets, and warns about one elsewhere (`SPAN_NOT_DRAWN`) and about a box that covers a node it doesn't span (`SPAN_COVERS_NODE`).
+Added: `spans` on frames, `createFrame` and `updateFrame` (5.5, 10.3, 10.4). A frame with `spans` instead of `children` is a spanning frame, drawn around the nodes and frames it names, outside the containment tree, such as an Auto Scaling group across Availability Zones. A frame needs `children` or `spans`; before, `children` was required. A spanning frame holds nothing, sits in no group or frame, and spans no other spanning frame (`SPAN_INVALID`), and each target must exist (`SPAN_TARGET_NOT_FOUND`, 9.2). In an edit, a target that nothing creates is `OP_TARGET_NOT_FOUND`, and `createFrame` with `spans` takes neither `children` nor `frame` (10.2). `deleteElement` drops what it removes from every `spans`, and removes a spanning frame left with no target (`SPAN_REMOVED`). The reference engine draws spanning frames in `architecture` documents and documents without a family, keeps room around their targets, and warns about one elsewhere (`SPAN_NOT_DRAWN`) and about a box that covers a node it doesn't span (`SPAN_COVERS_NODE`).
 
-Changed: the reference engine reads through a `generic` frame round subnets next to each other in one Availability Zone's rows (5.5): the subnets join the zone's rows, shared with the other zones, and the frame is fitted round them. `AWS_FRAME_HIDES_GROUPS` no longer warns about such a frame, and for a frame that hides subnets its fix names `spans`. A document stored with such a frame drawn as a box keeps its node positions until it is laid out again. No input field, value or rule changed.
+Changed: the reference engine reads through a `generic` frame around subnets next to each other in one Availability Zone's rows (5.5): the subnets join the zone's rows, shared with the other zones, and the frame is fitted around them. `AWS_FRAME_HIDES_GROUPS` no longer warns about such a frame, and for a frame that hides subnets its fix names `spans`. A document stored with such a frame drawn as a box keeps its node positions until it is laid out again. No input field, value or rule changed.
 
 Changed: in an AWS diagram, the reference engine moves a Region's column right for a labeled line's room after an edit that only adds edges, as it did after one that places nodes, and a spanning frame's header grows the row it starts in (6.4). No input field, value or rule changed.
 
 Changed: descriptions only; no field, value or rule changed.
 - The node `layout` description lists the new cases of 6.4.
-- `containerType`'s description (both schemas) says a frame round subnets next to each other in one zone is read through, and that a group across zones is a spanning frame.
+- `containerType`'s description (both schemas) says a frame around subnets next to each other in one zone is read through, and that a group across zones is a spanning frame.
 - The descriptions of `updateFrame` and `deleteElement` name `spans`.
 
 ## v8.25.0
@@ -432,7 +436,7 @@ Changed: in a document with a node whose `icon` is an `aws:` key, with or withou
 
 Changed: the reference engine docks a gateway a VPC holds on the side of its border facing the gateway's neighbors outside the VPC, when its lines inside stay in the zone nearest that side, or reach the row above the zones or an item beside a lone zone on that side, and on the top otherwise, where every gateway docked before (5.5). A gateway already placed keeps its side until the document is laid out again. No input field, value or rule changed.
 
-Changed: the reference engine reads through a `generic` frame round whole VPCs of a Region, or round all of a VPC's zones, and arranges the presets inside it as AWS's reference diagrams do, the frame fitted round them (5.5). It warns about any other generic frame inside a Region, VPC, zone or subnet that holds presets (`AWS_FRAME_HIDES_GROUPS`), whose presets are still laid out as a generic frame's members. No input field, value or rule changed.
+Changed: the reference engine reads through a `generic` frame around whole VPCs of a Region, or around all of a VPC's zones, and arranges the presets inside it as AWS's reference diagrams do, the frame fitted around them (5.5). It warns about any other generic frame inside a Region, VPC, zone or subnet that holds presets (`AWS_FRAME_HIDES_GROUPS`), whose presets are still laid out as a generic frame's members. No input field, value or rule changed.
 
 Changed: descriptions only; no field, value or rule changed.
 - The edge arrowheads' description and `containerType`'s (both schemas) say the same.
@@ -551,7 +555,7 @@ First public release: SPEC.md, `schemas/scene.schema.json`, `schemas/ops.schema.
 Compared with the schemas zindex.ai served before (Zindex 5.1.1), these no longer accept:
 
 - `transactionMode` on the operations envelope. Every edit applies whole or not at all (10.2).
-- `baseRevision: 0`. Revisions are numbered from 1.
+- `baseRevision: 0`. Versions are numbered from 1.
 - `required` on a constraint, `rows` on a `grid` constraint and `axis` on a `centerIn` constraint. Nothing read them: a grid's rows follow from `columns`, and `centerIn` always centers on both axes. A version stored with them loses them when an edit next saves it.
 
 These are no longer described, and are still accepted, because `layoutStrategy` accepts other keys: `layoutStrategy.algorithm`, which was required and is now optional and ignored, and `nodeWidth` and `nodeHeight`. The reference engine picks its placement method from `diagramFamily` (3.4).

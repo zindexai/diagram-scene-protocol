@@ -1,6 +1,6 @@
 # Diagram Scene Protocol
 
-The Diagram Scene Protocol (DSP) is a JSON format for diagrams that programs, AI agents in particular, create and then keep editing. A scene document lists a diagram's elements: nodes, edges, frames, text and a few more. Each element has an ID that stays the same from one revision to the next. An edit is a list of typed operations, such as `createNode` or `updateEdge`, sent with the number of the revision it was planned against.
+The Diagram Scene Protocol (DSP) is a JSON format for diagrams that programs, AI agents in particular, create and then keep editing. A scene document lists a diagram's elements: nodes, edges, frames, text and a few more. Each element has an ID that stays the same from one version to the next. An edit is a list of typed operations, such as `createNode` or `updateEdge`, sent with the number of the version it was planned against.
 
 This repository holds the spec, [SPEC.md](SPEC.md), and the two JSON Schemas that define both formats. Zindex stores every diagram as a DSP document.
 
@@ -20,7 +20,7 @@ SPEC.md defines:
 - the scene document: its fields, the eight diagram families and the seven element kinds;
 - element IDs, and how documents and edits refer to elements;
 - the operation envelope and every operation;
-- revisions: base revisions, conflicts, safe retries with `requestId`, and edits that change nothing;
+- versions: base versions, conflicts, safe retries with `requestId`, and edits that change nothing;
 - constraints;
 - what stored positions and sizes mean;
 - extensions;
@@ -86,7 +86,7 @@ Each tag in this repository, such as `v6.0.0`, names the Zindex release that fir
 
 ## Zindex and other implementations
 
-Zindex's hosted engine is the reference implementation of DSP. It validates documents, lays them out, draws them, applies edits and keeps every revision. SPEC.md says where its behavior goes beyond the spec, and where it doesn't yet do what the spec says. The engine and the hosted service are closed source; their documentation is at <https://zindex.ai/docs/>.
+Zindex's hosted engine is the reference implementation of DSP. It validates documents, lays them out, draws them, applies edits and keeps every version. SPEC.md says where its behavior goes beyond the spec, and where it doesn't yet do what the spec says. The engine and the hosted service are closed source; their documentation is at <https://zindex.ai/docs/>.
 
 Other implementations are welcome: readers, writers, validators, converters or whole engines. They don't need permission from Zindex.
 
