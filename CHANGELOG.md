@@ -2,6 +2,12 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.15.0
+
+Added: a node's `description` and `technology` (5.2), on the node and on `createNode`, and on `updateNode`, where `null` removes them (10). Both are plain text; one that is empty or only white space isn't saved, and a `<br>` in one is saved as `\n` (11). The reference engine draws them under the label in an architecture diagram or one without a family, and the label turns bold. Under an AWS icon the label stays regular, and a Google Cloud card adds them to its lines (5.2). Other families, nodes drawn as ellipses and clouds, and the nodes 5.2 lists keep them undrawn, and a check warns `DESCRIPTION_NOT_DRAWN`.
+
+Changed: a change to either field measures the node again and can ask for room for a label, as a label change does (6.4, 6.5), and the 10,000-character text limit covers both (9.2). 9.2 now also names `stepText`, which the limit already covered. Documents that don't use the fields are unchanged and draw as before.
+
 ## v13.9.3
 
 Changed: wording only. The spec and the schemas' descriptions say "version" for a saved state of a document and keep "revision" for the field and its number, so section 12 is now "Versions" and 12.2 "The base version". They say "around" where they said "round", "the engine" where they named one of its parts, and "such as" for "e.g.". The older entries below are reworded the same way. No field, value, default or requirement changed.

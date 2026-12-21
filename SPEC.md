@@ -205,10 +205,19 @@ A node is a shape with a label. Required fields: `id`, `kind` and `nodeType`.
 | `nodeType` | What the node is (below). |
 | `shape` | `rect`, `roundedRect`, `ellipse`, `diamond`, `cylinder`, `bucket`, `pill`, `hexagon`, `parallelogram`, `cloud`, `box3d`, `textBox`, `iconBox`, `document` (a box with a wavy bottom) or `subroutine` (a predefined process: a box with a line inside each side). Every shape is valid in every family. |
 | `label` | The text. `\n` starts a new line, and a `<br>` is saved as one (11). |
+| `description` | Optional. What the node does, drawn under its label (below). |
+| `technology` | Optional. What the node is built with, such as `Go`, drawn between its label and its description (below). |
 | `layout` | Position and size (section 6). |
 | `icon` | A `family:id` key, such as `lucide:database`, or an image as a `data:` URI. An image URL stays a link in the SVG that most viewers don't load, and PNGs leave it out. |
 | `textStyle` | `wrap` (`auto`, `none`, `word` or `character`), `align` (`left`, `center` or `right`) and `verticalAlign` (`top`, `middle` or `bottom`). |
 | `emphasis` | Optional. `true` marks the node as part of the one path a reader should follow (5.3). `false` is the same as absent. |
+
+A `description` and a `technology` are plain text: `\n` starts a new line, a `<br>` is saved as one, and a value that is empty or only white space isn't saved (11). The reference engine draws them in an architecture diagram or one without a family:
+
+- The label is drawn bold, then `[technology]` smaller, a blank line and the description, in the label's color and alignment, and the node grows to hold them.
+- Under an AWS icon the label stays regular, `(technology)` follows on its own line in the label's font, and the description is italic.
+- On a Google Cloud card, `(technology)` goes under the label and the description under a divider.
+- Other families, a node drawn as an ellipse or a cloud, and the nodes that lay out their own text (org chart cards, UI flow screens, modals and entry and exit points, ER tables with columns, sequence nodes, BPMN events and gateways) keep the fields undrawn, and a check warns `DESCRIPTION_NOT_DRAWN`.
 
 Generic node types: `generic`, `service`, `database`, `queue`, `actor`, `note`, `decision`, `document`, `process`, `container`, `externalSystem`, `storage`, `objectStorage`, `event` and `iconNode`.
 
@@ -490,7 +499,7 @@ When it stores the document, it writes each box it chose into the node's `layout
 
 In a Google Cloud diagram, an edit adds no row of a Region's cards, doesn't reorder them and doesn't arrange them by flow again; a layout of every node, such as `autoLayout` without `elements`, arranges them by flow again.
 
-Room for a label on an edit works as follows. An edit asks for the room when it adds a line between two nodes that already have a position, changes what a placed line's label needs (its `label`, `textStyle`, `step`, `stepText`, `endpoints`, `edgeType`, `from` or `to`), or changes a node's content (its `label`, `shape`, `nodeType`, `icon`, an entity's `columns`, its `textStyle`, or its `style`'s `fontSize` or `fontWeight`) or makes that node bigger (`resizeElement`, or an `updateNode` whose new box contains the old one), which asks for each labeled line at that node. A node that gets smaller costs no line its room. Any other edit, such as a recolor, a move, any other change to a node, or a change to another node, moves no node for a label. An edit that leaves a line and its nodes alone doesn't repair its label: it stays until `autoLayout` lists the line.
+Room for a label on an edit works as follows. An edit asks for the room when it adds a line between two nodes that already have a position, changes what a placed line's label needs (its `label`, `textStyle`, `step`, `stepText`, `endpoints`, `edgeType`, `from` or `to`), or changes a node's content (its `label`, `description`, `technology`, `shape`, `nodeType`, `icon`, an entity's `columns`, its `textStyle`, or its `style`'s `fontSize` or `fontWeight`) or makes that node bigger (`resizeElement`, or an `updateNode` whose new box contains the old one), which asks for each labeled line at that node. A node that gets smaller costs no line its room. Any other edit, such as a recolor, a move, any other change to a node, or a change to another node, moves no node for a label. An edit that leaves a line and its nodes alone doesn't repair its label: it stays until `autoLayout` lists the line.
 
 - The room opens only for a label with no clean place without the move: one that stands beside its nodes with a dashed line, or lies over a node (5.3). A label with a clean place moves no node for the label, though a node that grows still pushes the nodes in its way (6.5).
 - The nodes whose center lies past the line's two nodes move along the direction the line runs, by the room the label lacks and no further, so rows and columns stay aligned. A frame with its own `layout` moves with its members or grows on its far side, and a frame fitted to its members follows them.
@@ -525,7 +534,7 @@ In a Google Cloud diagram, the reference engine doesn't draw cards at one width 
 
 The size of an unplaced node is the reference engine's to choose. When it places one, it stores the size the node's content needs, whatever size the layout gave, so a label set to `word` or `character` is measured on one line. The exception is such a node whose layout has `autoSize: "content"`: it keeps its width, and its height stays the minimum. An org chart card is the exception: a `word` or `character` card at `x` 0, `y` 0 wraps in the `layout` width it states. `resizeElement` refuses an unplaced node (10.5).
 
-When an edit changes what a placed node shows and doesn't set its `layout`, the reference engine measures the node again, on each axis where the stored size was what the old content needed, within 1 px. What it shows is its label, shape, node type, icon, ER columns or text style, or the font size or weight its style gives it. It stores the size the new content needs there, which can be smaller than before, and keeps the node in its place in the layout.
+When an edit changes what a placed node shows and doesn't set its `layout`, the reference engine measures the node again, on each axis where the stored size was what the old content needed, within 1 px. What it shows is its label, description, technology, shape, node type, icon, ER columns or text style, or the font size or weight its style gives it. It stores the size the new content needs there, which can be smaller than before, and keeps the node in its place in the layout.
 
 A size bigger than the old content needed, as a hand-written `width` or `height` is, stays; a longer label still draws the node larger, and the larger size is stored (above). A workflow event or gateway and a UI flow entry or exit point are measured again on both axes. A node whose label is set to `word` or `character` isn't measured again. `autoLayout` with `elements` places a node again, and the reference engine then chooses its size.
 
@@ -624,7 +633,7 @@ A valid document MUST also follow these rules, which a schema can't express. The
 | In a sequence diagram, a fragment operand's `startsAt` names a message or note in the fragment, after its first row. | `FAMILY_SEQ_OPERAND_NOT_FOUND` |
 | In a sequence diagram, an activation's `startsAt` and `endsAt` name messages. | `FAMILY_SEQ_ACTIVATION_ANCHOR_NOT_FOUND` |
 
-The reference engine also limits size, with the error `CONTENT_LIMIT_EXCEEDED`: 1,000 elements, edges included, containers nested 10 deep, 10,000 characters in one label or text, and a canvas of 20,000 by 20,000 pixels. Another implementation can set other limits.
+The reference engine also limits size, with the error `CONTENT_LIMIT_EXCEEDED`: 1,000 elements, edges included, containers nested 10 deep, 10,000 characters in one label, description, technology, `stepText` or text, and a canvas of 20,000 by 20,000 pixels. Another implementation can set other limits.
 
 ### 9.3 Diagnostics
 
@@ -692,7 +701,7 @@ The document an edit produces is a document like any other, and the rules of sec
 
 ### 10.3 Creating elements
 
-`createNode` adds a node. Required: `id` and `nodeType`. Optional: `name`, `zIndex`, `locked`, `visible`, `style`, `shape`, `label`, `layout`, `icon`, `textStyle`, `emphasis`, the shorthand `x`, `y`, `width` and `height`, `after` or `before`, `frame`, and `metadata` and `extensions`, which become the node's. `frame`, the ID of a frame (any `containerType`), appends the node to that frame's `children`. A node created without a `layout` is unplaced, and the next layout places it (6.4).
+`createNode` adds a node. Required: `id` and `nodeType`. Optional: `name`, `zIndex`, `locked`, `visible`, `style`, `shape`, `label`, `description`, `technology`, `layout`, `icon`, `textStyle`, `emphasis`, the shorthand `x`, `y`, `width` and `height`, `after` or `before`, `frame`, and `metadata` and `extensions`, which become the node's. `frame`, the ID of a frame (any `containerType`), appends the node to that frame's `children`. A node created without a `layout` is unplaced, and the next layout places it (6.4).
 
 `createEdge` adds an edge. Required: `id`, `from` and `to`. Optional: `name`, `zIndex`, `locked`, `visible`, `style`, `label`, `textStyle`, `edgeType`, `endpoints`, `router`, `waypoints`, `step`, `stepText`, `emphasis`, `after` or `before`, `metadata` and `extensions`. Missing arrowheads come from `edgeType`, as in a document (5.3).
 
@@ -715,7 +724,7 @@ When `zIndex` is absent, the reference engine assigns the next value for the ele
 
 ### 10.4 Changing elements
 
-`updateNode` changes a node, and `updateEdge` an edge. Required: `id`, and at least one other field. They take the fields their create operation takes, except `id`, and `updateNode` doesn't take the shorthand. Each field given replaces the element's field whole: `layout`, `style`, `from`, `to`, `endpoints`, `metadata` and `extensions` aren't merged. To add an ER column, send the whole `extensions` object with the new `columns` array. On `updateNode`, `icon: null` removes the icon, and `textStyle` is merged into the node's field by field, as with `setText`. On `updateEdge`, `textStyle` is merged into the edge's field by field, `stepText: null` removes the step's text, and `step: null` removes the step and its text. On both, `emphasis: null` or `false` removes the mark. `after` or `before` moves the element as 10.3 places a new one; when the element already sits there, nothing changes, its fragment included. `frame` on `updateNode`, a frame's ID, makes the node a direct child of that frame and of nothing else: its ID leaves the `children` of every other frame and group, and is appended to that frame's `children` unless it is there already. `frame` is a string; there is no value that takes a node out of every frame.
+`updateNode` changes a node, and `updateEdge` an edge. Required: `id`, and at least one other field. They take the fields their create operation takes, except `id`, and `updateNode` doesn't take the shorthand. Each field given replaces the element's field whole: `layout`, `style`, `from`, `to`, `endpoints`, `metadata` and `extensions` aren't merged. To add an ER column, send the whole `extensions` object with the new `columns` array. On `updateNode`, `icon: null` removes the icon, `description: null` and `technology: null` remove those, and `textStyle` is merged into the node's field by field, as with `setText`. On `updateEdge`, `textStyle` is merged into the edge's field by field, `stepText: null` removes the step's text, and `step: null` removes the step and its text. On both, `emphasis: null` or `false` removes the mark. `after` or `before` moves the element as 10.3 places a new one; when the element already sits there, nothing changes, its fragment included. `frame` on `updateNode`, a frame's ID, makes the node a direct child of that frame and of nothing else: its ID leaves the `children` of every other frame and group, and is appended to that frame's `children` unless it is there already. `frame` is a string; there is no value that takes a node out of every frame.
 
 `updateFrame` changes a frame. Required: `id`, which MUST name a frame, and at least one of `title`, `style`, `icon`, `containerType`, `laneDirection` and `spans`, which take the values `createFrame` takes. Each field given replaces the frame's; `null` removes the `style`, the `icon`, the `containerType` (the frame becomes `generic`) or the `laneDirection`. `spans` replaces a spanning frame's targets, and the frame `updateFrame` names with `spans` MUST be a spanning frame. It doesn't change the frame's `children`, `layout` or `extensions`, and the reference engine keeps the positions of its members, except where a longer title widens a Google Cloud group: what lies past the growth then moves by it.
 
@@ -798,7 +807,8 @@ The reference engine stores documents with their defaults written in, and return
 - `scene` gets `units` (`px`), a `canvas` with `width`, `height`, `grid` (0) and `snap` (false), `viewport` (`originX` 0, `originY` 0, `zoom` 1), `defaults` and `metadata.tags`.
 - The document gets `styles` (`{}`), `assets` (`{}`), `constraints` (`[]`) and `extensions` (`{}`). A `theme` of `clean`, the default, is dropped, and `layoutStrategy`, `diagramFamily`, `palette` and `theme` written inside `scene` are moved to the top level; one set in both places keeps the top level's value.
 - ER columns written with `key` get `pk` or `fk` instead (5.2). In named styles, `color` becomes `textColor`.
-- A `<br>`, `<br/>` or `<br />` (in any case, or `</br>`) in a node's or edge's `label`, an edge's `stepText`, a frame's or group's `title` or a text element's `text` is saved as `\n`, and the spaces and tabs beside it, and one newline right after it, are dropped. No other tag, entity or Markdown changes, and a backslash and an n written as two characters stays. A `fragment` frame's `title` and guards, ER column names and types, and `scene`'s `title`, `description` and `brief` are kept as written.
+- A `<br>`, `<br/>` or `<br />` (in any case, or `</br>`) in a node's or edge's `label`, a node's `description` and `technology`, an edge's `stepText`, a frame's or group's `title` or a text element's `text` is saved as `\n`, and the spaces and tabs beside it, and one newline right after it, are dropped. No other tag, entity or Markdown changes, and a backslash and an n written as two characters stays. A `fragment` frame's `title` and guards, ER column names and types, and `scene`'s `title`, `description` and `brief` are kept as written.
+- A node's `description` or `technology` that is empty or only white space, once its `<br>` tags are newlines, is dropped.
 - `scene.lang` is in its canonical form: `zh-hant` becomes `zh-Hant`, and `JA` becomes `ja`.
 - `scene.extensions` and `computed` are dropped.
 

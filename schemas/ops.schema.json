@@ -1048,6 +1048,14 @@
                 "type": "string",
                 "description": "The node's text. `\\n` starts a new line. A `<br>`, `<br/>` or `<br />` is saved as `\\n`; any other tag, entity or Markdown is drawn as typed."
               },
+              "description": {
+                "type": "string",
+                "description": "What the node does, drawn under its label: a sentence or a few short points. Drawn in architecture diagrams and diagrams without a family, Google Cloud cards included; other families, ellipses, clouds and the nodes that lay out their own text, which scene.schema.json#/$defs/nodeElement lists, keep it with the warning DESCRIPTION_NOT_DRAWN."
+              },
+              "technology": {
+                "type": "string",
+                "description": "What the node is built with, drawn between the label and the description: `[technology]`, or `(technology)` under an AWS icon and on a Google Cloud card. Drawn where `description` is drawn; elsewhere kept, with the same warning."
+              },
               "layout": {
                 "$ref": "#/$defs/layout"
               },
@@ -1144,6 +1152,14 @@
                 "type": "string",
                 "description": "The node's new text. `\\n` starts a new line. A `<br>`, `<br/>` or `<br />` is saved as `\\n`; any other tag, entity or Markdown is drawn as typed."
               },
+              "description": {
+                "type": ["string", "null"],
+                "description": "The node's new description, drawn under its label as on createNode; null, or a string that is empty or only white space, removes it."
+              },
+              "technology": {
+                "type": ["string", "null"],
+                "description": "The node's new technology, drawn as on createNode; null, or a string that is empty or only white space, removes it."
+              },
               "layout": {
                 "$ref": "#/$defs/layout"
               },
@@ -1173,6 +1189,8 @@
               { "required": ["nodeType"] },
               { "required": ["shape"] },
               { "required": ["label"] },
+              { "required": ["description"] },
+              { "required": ["technology"] },
               { "required": ["layout"] },
               { "required": ["icon"] },
               { "required": ["textStyle"] },
