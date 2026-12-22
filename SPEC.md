@@ -75,7 +75,7 @@ Most objects in the schemas reject properties they don't list. `metadata` and `e
 
 A service that stores documents can assign `scene.id` itself. The reference service does: it gives each new diagram its own ID and ignores the one sent.
 
-`canvas.width` and `canvas.height` are a minimum. The reference engine grows the drawing to fit its content, and on a layout that places every node it writes into `canvas` the x of the canvas's right edge and the y of its bottom edge. The part of the canvas left of or above 0, where a line or label reaches there, isn't stored (13). When `canvas` has no size, the reference engine uses 800 by 600.
+`canvas.width` and `canvas.height` are a minimum. The reference engine grows the drawing to fit its content, and on a layout that places every node it writes into `canvas` the x of the drawing's right edge and the y of its bottom edge, margins included. That leaves out the room the step list and the legend take: every layout adds it again. The part of the canvas left of or above 0, where a line or label reaches there, isn't stored either (13). When `canvas` has no size, the reference engine uses 800 by 600.
 
 The reference engine keeps `units`, `canvas.grid`, `canvas.snap`, `viewport` and `defaults`, but doesn't use them to lay out or draw. It doesn't keep `scene.extensions`: put extension data at the document's top level or on an element.
 
@@ -132,6 +132,7 @@ An element's `style` is either the name of an entry in the document's `styles`, 
 | `color` | Another name for `textColor` |
 | `forceLabel` | Edges only (5.3) |
 | `multiple` | `true` or `false`: several instances of one thing (below) |
+| `legend` | A label for what the style means, listed in the drawing's legend (below): a string with at least one character other than whitespace |
 
 `accentColor` colors:
 
@@ -145,6 +146,17 @@ A pool, a fragment, an `aws.*` group, a frame with an `aws:*` icon and no preset
 `multiple: true` says a node stands for several instances of one thing. The reference engine draws it only on a Google Cloud product card, its drawing of a node with a `gcp:` icon. A node that is an `externalSystem`, or has a `workflow.*`, `sequence.*`, `er.*`, `org.*` or `uiflow.*` node type, draws no card.
 
 On a card it draws one gray (`#BDC1C6`) copy of the card behind it, 4 px to the right and 4 px down. The node's box holds both, so it is 4 px wider and 4 px taller. It draws no count, and every other node ignores `multiple`.
+
+`legend` names what a style means. Labels match after trimming whitespace at either end, so styles that share a label share an entry. The reference service stores the label trimmed.
+
+When a drawn node, frame, text element or edge uses a style with a label, the reference engine draws a legend below the drawing, at its left. It grows the canvas to hold it, and nothing drawn moves. The legend lists each label once, in the order elements first use it. Images, guides and groups add no entry, and a document without labels draws no legend.
+
+Each label's entry shows:
+
+- "Aa" in the style's text color and weight, when the style of the first element under the label sets none of `fill`, `stroke`, `strokeWidth` or `dash`, or when only text elements use the label;
+- otherwise a box in the style of the first node under the label (the first frame when no node uses it), and a line in the style of the first edge, each when there is one.
+
+Checking or storing the document returns the warning `LEGEND_STYLES_DIFFER` for a label whose entry doesn't show one of its elements: one that differs from its sample in a field the sample draws, or one the entry has no sample for. A colored diff draws the later version's legend of labeled styles, faded as unchanged elements are.
 
 The reference engine draws text in Inter for `fontFamily` `sans`, the default, and in a monospace font for `mono`. It draws any other `fontFamily` as `sans`, and checking or storing the document returns the warning `FONT_FAMILY_UNKNOWN`; the schema accepts any string. A fallback font draws each character the font lacks: Latin, Cyrillic, Greek, Armenian and Georgian letters, Chinese, Japanese and Korean, digits, punctuation and most signs. Emoji are drawn in their own colors. In `sans`, `->` is drawn as an arrow. Any other character, such as a letter of another script, is drawn as an empty box, and checking or storing the document returns the warning `CHARACTER_NOT_DRAWN`. A character no SVG can hold (a control character below U+0020 other than a tab, line feed or carriage return, or U+FFFE or U+FFFF) is left out of the drawing: the text is measured and drawn without it, and the stored document keeps it.
 

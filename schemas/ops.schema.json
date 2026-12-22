@@ -542,6 +542,11 @@
             "type": "boolean",
             "description": "Google Cloud cards only: true draws the card as a stack, one gray copy behind it, for a node that stands for several instances of one product. It draws no count. Every other node ignores it."
           },
+          "legend": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "What this style means, as the diagram's legend lists it. When a node, frame, text or edge the diagram draws uses a style with a label, the engine draws a legend below the drawing, at its left. It lists each label once, in the order elements first use it. Beside each label it draws a box like the first node (or frame) and a line like the first edge under it, or \"Aa\" in the style's text when the first element's style sets no fill, stroke, strokeWidth or dash. Images, guides and groups add no entry. LEGEND_STYLES_DIFFER names elements under a label that draw unlike its sample. The legend lists styles only: explain shapes, icons and acronyms with a text element."
+          },
           "stroke": {
             "type": "string",
             "minLength": 1
@@ -1033,10 +1038,10 @@
               },
               "style": {
                 "oneOf": [
-                  { "type": "string", "description": "Reference to a named style in scene.styles" },
+                  { "type": "string", "description": "The name of a style in the document's top-level styles" },
                   { "$ref": "#/$defs/styleValue", "description": "Inline style object" }
                 ],
-                "description": "Element style: either a named-style string key (resolved against scene.styles) or an inline StyleValue object"
+                "description": "Element style: the name of a style in the document's top-level styles, or an inline style object"
               },
               "nodeType": {
                 "$ref": "#/$defs/nodeType"
@@ -1137,10 +1142,10 @@
               },
               "style": {
                 "oneOf": [
-                  { "type": "string", "description": "Reference to a named style in scene.styles" },
+                  { "type": "string", "description": "The name of a style in the document's top-level styles" },
                   { "$ref": "#/$defs/styleValue", "description": "Inline style object" }
                 ],
-                "description": "Element style: either a named-style string key (resolved against scene.styles) or an inline StyleValue object"
+                "description": "Element style: the name of a style in the document's top-level styles, or an inline style object"
               },
               "nodeType": {
                 "$ref": "#/$defs/nodeType"
@@ -1265,10 +1270,10 @@
               },
               "style": {
                 "oneOf": [
-                  { "type": "string", "description": "Reference to a named style in scene.styles" },
+                  { "type": "string", "description": "The name of a style in the document's top-level styles" },
                   { "$ref": "#/$defs/styleValue", "description": "Inline style object" }
                 ],
-                "description": "Element style: either a named-style string key (resolved against scene.styles) or an inline StyleValue object"
+                "description": "Element style: the name of a style in the document's top-level styles, or an inline style object"
               },
               "from": {
                 "$ref": "#/$defs/endpoint"
@@ -1359,10 +1364,10 @@
               },
               "style": {
                 "oneOf": [
-                  { "type": "string", "description": "Reference to a named style in scene.styles" },
+                  { "type": "string", "description": "The name of a style in the document's top-level styles" },
                   { "$ref": "#/$defs/styleValue", "description": "Inline style object" }
                 ],
-                "description": "Element style: either a named-style string key (resolved against scene.styles) or an inline StyleValue object"
+                "description": "Element style: the name of a style in the document's top-level styles, or an inline style object"
               },
               "from": {
                 "$ref": "#/$defs/endpoint"
@@ -1467,10 +1472,10 @@
               },
               "style": {
                 "oneOf": [
-                  { "type": "string", "description": "Reference to a named style in scene.styles" },
+                  { "type": "string", "description": "The name of a style in the document's top-level styles" },
                   { "$ref": "#/$defs/styleValue", "description": "Inline style object" }
                 ],
-                "description": "Element style: either a named-style string key (resolved against scene.styles) or an inline StyleValue object"
+                "description": "Element style: the name of a style in the document's top-level styles, or an inline style object"
               },
               "title": {
                 "type": "string",
@@ -1553,10 +1558,10 @@
               },
               "style": {
                 "oneOf": [
-                  { "type": "string", "description": "Reference to a named style in scene.styles" },
+                  { "type": "string", "description": "The name of a style in the document's top-level styles" },
                   { "$ref": "#/$defs/styleValue", "description": "Inline style object" }
                 ],
-                "description": "Element style: either a named-style string key (resolved against scene.styles) or an inline StyleValue object"
+                "description": "Element style: the name of a style in the document's top-level styles, or an inline style object"
               },
               "title": {
                 "type": "string",
@@ -1614,7 +1619,7 @@
               },
               "style": {
                 "oneOf": [
-                  { "type": "string", "description": "Reference to a named style in scene.styles" },
+                  { "type": "string", "description": "The name of a style in the document's top-level styles" },
                   { "$ref": "#/$defs/styleValue", "description": "Inline style object" },
                   { "type": "null", "description": "Removes the frame's style" }
                 ],
@@ -1653,7 +1658,7 @@
         ]
       },
       "createTextOp": {
-        "description": "Create a standalone text element: a caption, legend, title or note, placed by its layout. The scene's text element: change it afterwards with setText (words and textStyle), setStyle, moveElement and resizeElement.",
+        "description": "Create a standalone text element, placed by its layout: a caption, title or note, such as one that explains shapes, icons or acronyms. The scene's text element: change it afterwards with setText (words and textStyle), setStyle, moveElement and resizeElement.",
         "unevaluatedProperties": false,
         "allOf": [
           { "$ref": "#/$defs/opBase" },
@@ -1678,10 +1683,10 @@
               "visible": { "type": "boolean" },
               "style": {
                 "oneOf": [
-                  { "type": "string", "description": "Reference to a named style in scene.styles" },
+                  { "type": "string", "description": "The name of a style in the document's top-level styles" },
                   { "$ref": "#/$defs/styleValue", "description": "Inline style object" }
                 ],
-                "description": "Element style: either a named-style string key (resolved against scene.styles) or an inline StyleValue object"
+                "description": "Element style: the name of a style in the document's top-level styles, or an inline style object"
               }
             }
           }
@@ -1707,10 +1712,10 @@
               "visible": { "type": "boolean" },
               "style": {
                 "oneOf": [
-                  { "type": "string", "description": "Reference to a named style in scene.styles" },
+                  { "type": "string", "description": "The name of a style in the document's top-level styles" },
                   { "$ref": "#/$defs/styleValue", "description": "Inline style object" }
                 ],
-                "description": "Element style: either a named-style string key (resolved against scene.styles) or an inline StyleValue object"
+                "description": "Element style: the name of a style in the document's top-level styles, or an inline style object"
               }
             }
           }
@@ -1796,10 +1801,10 @@
               },
               "style": {
                 "oneOf": [
-                  { "type": "string", "description": "Reference to a named style in scene.styles" },
+                  { "type": "string", "description": "The name of a style in the document's top-level styles" },
                   { "$ref": "#/$defs/styleValue", "description": "Inline style object" }
                 ],
-                "description": "Element style: either a named-style string key (resolved against scene.styles) or an inline StyleValue object"
+                "description": "Element style: the name of a style in the document's top-level styles, or an inline style object"
               },
               "styleOverride": {
                 "$ref": "#/$defs/styleValue"
@@ -1946,7 +1951,7 @@
               },
               "styles": {
                 "type": "object",
-                "description": "Merge entries into the named styles registry (additive, not replacement)",
+                "description": "Add or replace named styles. Each entry replaces the whole style of that name, so send legend again to keep its label. Styles it doesn't name are kept.",
                 "additionalProperties": {
                   "$ref": "#/$defs/styleValue"
                 }

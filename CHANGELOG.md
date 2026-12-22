@@ -2,6 +2,16 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.16.0
+
+Added: a style's `legend` (3.5), a label for what the style means: a string with at least one character other than whitespace, which the reference service stores trimmed. When a drawn node, frame, text element or edge uses a labeled style, the reference engine draws a legend below the drawing, at its left. It lists each label once, in the order elements first use it, beside a sample of the style: a box, a line, both, or "Aa" for a style that draws no shape. Styles that share a label share an entry. Images, guides and groups add none, and a document without labels draws no legend. The canvas grows to hold it, and nothing drawn moves. A colored diff draws the later version's legend faded, as unchanged elements are, without a label that only removed elements carried.
+
+Added: the reference service's warning `LEGEND_STYLES_DIFFER` (3.5), for a label whose entry doesn't show one of its elements: one that differs from its sample in a field the sample draws, or one the entry has no sample for.
+
+Changed: on a layout that places every node, the reference engine writes into `canvas` the drawing's right and bottom edges, margins included, without the room the step list and the legend take; every layout adds that room again (3.2). Before, it wrote the canvas grown for the step list, so each `autoLayout` without `elements` of an unchanged document made the canvas larger. A saved version keeps its image.
+
+Changed: wording only. The schemas' descriptions name the document's top-level `styles` where they said `scene.styles`, and `createText`'s calls a text element a caption, a title or a note that explains shapes, icons or acronyms, not a legend. No other field, value or default changed.
+
 ## v13.15.0
 
 Added: a node's `description` and `technology` (5.2), on the node and on `createNode`, and on `updateNode`, where `null` removes them (10). Both are plain text; one that is empty or only white space isn't saved, and a `<br>` in one is saved as `\n` (11). The reference engine draws them under the label in an architecture diagram or one without a family, and the label turns bold. Under an AWS icon the label stays regular, and a Google Cloud card adds them to its lines (5.2). Other families, nodes drawn as ellipses and clouds, and the nodes 5.2 lists keep them undrawn, and a check warns `DESCRIPTION_NOT_DRAWN`.
