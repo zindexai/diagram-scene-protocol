@@ -39,7 +39,7 @@
       },
       "extensions": {
         "type": "object",
-        "description": "Reserved extension point for protocol additions. Recognized keys include `showLifelineFeet`, `autonumber` and `sequenceOffset` (sequence diagrams only), `autoGroup` (architecture diagrams and diagrams without a family) and `layoutHints`. updateScene sets `showLifelineFeet`, `autonumber`, `autoGroup` and `layoutHints` and no other key; the engine writes `sequenceOffset`.",
+        "description": "Reserved extension point for protocol additions. Recognized keys include `showLifelineFeet`, `autonumber` and `sequenceOffset` (sequence diagrams only), `layoutCanvas` (every other family), `autoGroup` (architecture diagrams and diagrams without a family) and `layoutHints`. updateScene sets `showLifelineFeet`, `autonumber`, `autoGroup` and `layoutHints` and no other key; the engine writes `sequenceOffset` and `layoutCanvas`.",
         "additionalProperties": true,
         "default": {},
         "properties": {
@@ -80,6 +80,55 @@
                 "type": "number",
                 "minimum": 0,
                 "description": "px down from where the messages put the drawing."
+              }
+            }
+          },
+          "layoutCanvas": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "given",
+              "drawn"
+            ],
+            "description": "The canvas size the last layout of every node started from (`given`) and the size it saved in `scene.canvas` (`drawn`), in px. The engine writes it when the two differ and removes it when they don't. The next layout of every node starts from `given` on each axis where `scene.canvas` still equals `drawn`, and from `scene.canvas` on the others. So the same engine draws an unchanged diagram the same way again. Layouts around placed nodes and sequence diagrams don't use it. updateScene can't set it: set `canvas`. A document sent to create may carry it.",
+            "properties": {
+              "given": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "width",
+                  "height"
+                ],
+                "description": "The canvas size the layout started from.",
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "drawn": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "width",
+                  "height"
+                ],
+                "description": "The size it saved in `scene.canvas`: the drawing's right and bottom edges, margins included.",
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
               }
             }
           },

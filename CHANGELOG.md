@@ -2,6 +2,14 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.17.0
+
+Added: `extensions.layoutCanvas` (8), the canvas size the last layout of every node was given and the size it wrote into `scene.canvas`: `{ "given": { "width", "height" }, "drawn": { "width", "height" } }`. The engine writes it when the two differ. The next layout of every node starts from the size given, so the same engine draws an unchanged document the same way again (3.2, 10.6). Before, each one started from the size the last had written, and could draw the document differently every time. A document stored before this has no record, so the first such layout can still change it.
+
+Changed: in `TB` and `BT`, a node made wider to hold the labels of several edges to one neighbor is as tall as its text needs at that width. Before, it kept the height its text needed when it wrapped narrower.
+
+Changed: an `aws.vpc` frame without a `layout` that holds nothing but its gateways is sized from them, each on the side its lines come to, clear of the title (5.5). Before, a layout of every node gave such a gateway no position, and it was drawn outside the VPC.
+
 ## v13.16.12
 
 Changed: in a layout of every node, a `layer` frame grows along the flow for the label of a line that runs past one of its cards (5.5). Before, the label often lay across the layer's border; it still can where other lines cross the lane. In `LR` and `RL` that line now runs in a lane inside the layer, as it did in `TB` and `BT`, so a stored stack draws that layer 24 px deeper. Its cards stay, and a layer grows further for a label only where the next one leaves room.
