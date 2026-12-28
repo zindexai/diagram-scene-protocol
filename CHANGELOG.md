@@ -2,6 +2,22 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.16.11
+
+Changed: in a layered layout without a stack of layers, an `align` constraint across the flow (`x` in LR and RL, `y` in TB and BT) puts its nodes in one rank when the reference engine places them, as `sameRank` does (7). Before, the engine moved the nodes to the average of their centers after the layout, onto whatever stood there. One that `addConstraint` adds to placed nodes in different ranks has the engine place again those out of line, store them there and set their `locked` to `false` (10.7, 5.2). Other diagrams keep the average.
+
+Changed: when the reference engine places some of an `align`'s nodes and others already have a stored position, the ones it places go to the line of the others, on either axis (7). Before, they met at the average, which moved the others in the drawing.
+
+Changed: a `sameRank` that `addConstraint` adds between nodes in different frames or lanes puts them in one rank (7).
+
+Changed: when holding a node in a rank for an `align` or a `sameRank` would stretch a frame without a `layout` over a neighbor, the reference engine moves the frame across the flow with all it holds (6.4).
+
+Changed: when the reference engine places two nodes side by side in one rank and one frame, and an edge without a label joins them, they stand at least 30 px apart, and further for two arrowheads or a thick line. A smaller `nodeSpacing` in the document wins (3.4). Before, it could keep a layout with 20 px between them. An edge that ends on a table's row, in `LR` or `RL`, gets no such room.
+
+Changed: a node an edit adds beside a placed node of its rank and frame keeps the room the edge between them needs, its label included (3.4). Before, only a layout of every node kept the label's room there.
+
+Added: the reference service's warning `ORDER_CONSTRAINT_CONTRADICTION` for an `align` and an `order` constraint that contradict each other on one axis (7). A `sameRank` beside an `order` constraint across the flow no longer gets it.
+
 ## v13.16.0
 
 Added: a style's `legend` (3.5), a label for what the style means: a string with at least one character other than whitespace, which the reference service stores trimmed. When a drawn node, frame, text element or edge uses a labeled style, the reference engine draws a legend below the drawing, at its left. It lists each label once, in the order elements first use it, beside a sample of the style: a box, a line, both, or "Aa" for a style that draws no shape. Styles that share a label share an entry. Images, guides and groups add none, and a document without labels draws no legend. The canvas grows to hold it, and nothing drawn moves. A colored diff draws the later version's legend faded, as unchanged elements are, without a label that only removed elements carried.
