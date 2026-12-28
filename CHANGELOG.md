@@ -2,6 +2,14 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.16.12
+
+Changed: in a layout of every node, a `layer` frame grows along the flow for the label of a line that runs past one of its cards (5.5). Before, the label often lay across the layer's border; it still can where other lines cross the lane. In `LR` and `RL` that line now runs in a lane inside the layer, as it did in `TB` and `BT`, so a stored stack draws that layer 24 px deeper. Its cards stay, and a layer grows further for a label only where the next one leaves room.
+
+Changed: in a layout of every node, two frames side by side stand far enough apart for the label of an edge between two nodes of one rank, one in each (3.4). Before, the label could cover both nodes. Two lanes of one pool share a border, and there it still can.
+
+Changed: two arrowheads on one side of a node stand clear of each other where the side has room and moving them adds no crossing (5.3). Before, two could touch. A straight line can shift a few pixels off the middle of a side for it and stays straight. An end that an anchor's `offset` or a table's row places doesn't move, nor does an end of a `straight` or `curved` edge, the start of a shared trunk, or, in a flowchart, the start of a line that leaves the middle of a side no other line uses.
+
 ## v13.16.11
 
 Changed: in a layered layout without a stack of layers, an `align` constraint across the flow (`x` in LR and RL, `y` in TB and BT) puts its nodes in one rank when the reference engine places them, as `sameRank` does (7). Before, the engine moved the nodes to the average of their centers after the layout, onto whatever stood there. One that `addConstraint` adds to placed nodes in different ranks has the engine place again those out of line, store them there and set their `locked` to `false` (10.7, 5.2). Other diagrams keep the average.
