@@ -2,6 +2,20 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.18.0
+
+Added: `extensions.emptyFrames` (8), where the reference engine placed each frame that holds nothing, by frame ID: `{ "x", "y", "width", "height" }`. A frame with no members and no `layout` now gets a place of its own and keeps it (6.4). Before, most such frames were drawn at one fixed box, over the first node and one another. A document stored without the key is drawn as it was until an edit changes it, except an AWS VPC with two or more successive subnet rows that are empty in every zone: each is now drawn, and the zones are deeper.
+
+Added: `createFrame` takes an empty `children` (10.3), so an edit can add a frame that holds nothing, such as a planned subnet. Before, it needed at least one. Such a frame goes beside the drawing where it would cover something, or where it would move something and no edge of the edit joins it (6.4).
+
+Added: the reference service's `info` note `FRAME_EMPTY`, which a save returns once, naming up to three of the frames without a `layout` that hold nothing and didn't before (6.4, 9.3). It refuses nothing.
+
+Changed: a frame whose last member an edit takes away stays where it was drawn, and the first node an edit adds to a frame that holds nothing is placed where the frame stands (6.4). `moveElement` moves such a frame (10.5). In an org chart, an `org.directReport` edge to one places and draws it as a report (3.4).
+
+Changed: an item an edit adds outside a Google Cloud boundary stands on the side a new layout gives it in every direction: left or right of the boundary in `LR` and `RL`, and below it in `BT` where its edges lead in. Before, it stood above or below as in `TB`, and in `BT` the whole drawing could move past it (5.5).
+
+Changed: a pool that grows pushes a node beside it, or a frame there without a `layout`, and they keep the gap they had, up to 40 px (6.6). It does so whatever makes it grow: a node in it, a lane an edit adds or a longer title. A pool an edit adds goes past a node or a frame beside it that it would be drawn over, unless the edit writes a `layout` for the pool, or for a node in the pool. Before, the pool could cover them.
+
 ## v13.17.3
 
 Changed: the reference engine parts two edges into one node whose join would show a connection the document doesn't have, if one of them has a clear way of its own (5.3). Say edges from `a` to `t` and `u` share their start, and `b` has an edge to `t` but none to `u`. Before, `b`'s line could join `a`'s and read as leading to `u`.

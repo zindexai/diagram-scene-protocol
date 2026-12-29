@@ -39,7 +39,7 @@
       },
       "extensions": {
         "type": "object",
-        "description": "Reserved extension point for protocol additions. Recognized keys include `showLifelineFeet`, `autonumber` and `sequenceOffset` (sequence diagrams only), `layoutCanvas` (every other family), `autoGroup` (architecture diagrams and diagrams without a family) and `layoutHints`. updateScene sets `showLifelineFeet`, `autonumber`, `autoGroup` and `layoutHints` and no other key; the engine writes `sequenceOffset` and `layoutCanvas`.",
+        "description": "Reserved extension point for protocol additions. Recognized keys include `showLifelineFeet`, `autonumber` and `sequenceOffset` (sequence diagrams only), `layoutCanvas` and `emptyFrames` (every other family), `autoGroup` (architecture diagrams and diagrams without a family) and `layoutHints`. updateScene sets `showLifelineFeet`, `autonumber`, `autoGroup` and `layoutHints` and no other key; the engine writes `sequenceOffset`, `layoutCanvas` and `emptyFrames`.",
         "additionalProperties": true,
         "default": {},
         "properties": {
@@ -128,6 +128,36 @@
                     "type": "number",
                     "minimum": 0
                   }
+                }
+              }
+            }
+          },
+          "emptyFrames": {
+            "type": "object",
+            "description": "Where the engine placed each frame that holds nothing (`children: []`), by frame ID, in px: the box a member would have, inside the frame's border and title, not the frame's own box. The engine writes it on a save, in every family but sequence, but not for a lane or pool the pool layout places. It drops an entry once its frame holds something, has its own layout or is deleted, and ignores an entry for any other frame. updateScene can't set it: moveElement moves the frame. A document sent to create may carry it, and it is ignored when the document has nodes and none has a position.",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "height": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
                 }
               }
             }
@@ -818,7 +848,7 @@
               },
               "layout": {
                 "$ref": "#/$defs/layout",
-                "description": "Position and size. Leave it out and the engine places the node next to its neighbors, around the nodes that have a layout, and sizes it to its content. After the first save the engine records the position here, and the size the node is drawn at except where the width and height descriptions say it isn't. It keeps the position unless a node that grows needs the room and pushes this one, a node an edit adds needs more room for its edge label than the column it joins and this node is in that column or beyond it, a node an edit adds takes a column of its own between two placed columns, or opens both gaps of the column it joins for its labels (in a pool or lane it opens neither gap), and this node lies past it, an edit adds a line or changes what its label needs and the label has no room on its line, or autoLayout names the line, and this node lies past the line's two nodes, an edit changes or enlarges a node a line ends at and the line's label has no room, and this node lies past the line's two nodes, a task an edit adds to a lane grows the lane and this node lies past the lane, a task an edit inserts between two placed columns of a pool opens a column and this node is in that column or beyond it, a node an edit inserts in a flowchart, between two placed nodes, needs room and this node lies past it, a node an edit adds to a frame without a layout has no room there and this node lies past that frame, a layer in a stack of layers grows for a card an edit adds to it or moves into it, or an edit adds a layer (this node lies in a later layer), an edit moves this node into a layer (it stands in that layer's row), an AWS diagram's row or column grows (for a node or a spanning frame's header an edit adds, or for the room around a tier frame) or an edit moves its Region's column right to keep a labeled line into the column clear, or a Google Cloud diagram makes room for what an edit adds or a group's title it widens (its row, zone column, Region or project's box grows, or a gap between two Regions, two projects or two zone columns opens, and this node lies past it, the arrangement keeps this node over a gap, under the line that ends in it, centered on its tiers or clear of a line, sibling projects' boxes saved overlapping are cleared and this node is in the project listed later or right of it, or this node is joined only to a load balancer that moves to stay over the gap between two Regions, and stands in the load balancer's row or outside the boundary), an edit moves this node to another lane (it is placed again there), an edit adds or deletes a frame around it and keeping it would leave frames overlapping or a frame holding a node that isn't its member, an added order constraint finds its two nodes the wrong way around, an added align across the flow finds its nodes in different ranks, or its frame moves aside for a node an align or a sameRank holds in a rank; the autoLayout op, and a new or removed layoutStrategy or diagramFamily, place nodes again. Sequence diagrams are laid out from their messages, so their nodes stay at x 0, y 0. A layout at exactly x 0, y 0 counts as not placed."
+                "description": "Position and size. Leave it out and the engine places the node next to its neighbors, around the nodes that have a layout, and sizes it to its content. After the first save the engine records the position here, and the size the node is drawn at except where the width and height descriptions say it isn't. It keeps the position unless a node that grows needs the room and pushes this one, a node an edit adds needs more room for its edge label than the column it joins and this node is in that column or beyond it, a node an edit adds takes a column of its own between two placed columns, or opens both gaps of the column it joins for its labels (in a pool or lane it opens neither gap), and this node lies past it, an edit adds a line or changes what its label needs and the label has no room on its line, or autoLayout names the line, and this node lies past the line's two nodes, an edit changes or enlarges a node a line ends at and the line's label has no room, and this node lies past the line's two nodes, a task an edit adds to a lane grows the lane, or an edit adds a lane to a pool, and this node lies past it, a pool grows and this node stands beside it, a task an edit inserts between two placed columns of a pool opens a column and this node is in that column or beyond it, a node an edit inserts in a flowchart, between two placed nodes, needs room and this node lies past it, a node an edit adds to a frame without a layout has no room there and this node lies past that frame, a layer in a stack of layers grows for a card an edit adds to it or moves into it, or an edit adds a layer (this node lies in a later layer), an edit moves this node into a layer (it stands in that layer's row), an AWS diagram's row or column grows (for a node, an empty subnet or Availability Zone, or a spanning frame's header an edit adds, or for the room around a tier frame) or an edit moves its Region's column right to keep a labeled line into the column clear, or a Google Cloud diagram makes room for what an edit adds or a group's title it widens (its row, zone column, Region or project's box grows, or a gap between two Regions, two projects or two zone columns opens, and this node lies past it, the arrangement keeps this node over a gap, under the line that ends in it, centered on its tiers or clear of a line, sibling projects' boxes saved overlapping are cleared and this node is in the project listed later or right of it, or this node is joined only to a load balancer that moves to stay over the gap between two Regions, and stands in the load balancer's row or outside the boundary), an edit moves this node to another lane (it is placed again there), an edit adds or deletes a frame around it and keeping it would leave frames overlapping or a frame holding a node that isn't its member, an added order constraint finds its two nodes the wrong way around, an added align across the flow finds its nodes in different ranks, or its frame moves aside for a node an align or a sameRank holds in a rank; the autoLayout op, and a new or removed layoutStrategy or diagramFamily, place nodes again. Sequence diagrams are laid out from their messages, so their nodes stay at x 0, y 0. A layout at exactly x 0, y 0 counts as not placed."
               },
               "icon": {
                 "type": "string",
@@ -1044,7 +1074,8 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/$defs/id"
-                }
+                },
+                "description": "The IDs of the frame's members. An empty list makes a frame that holds nothing, such as a planned subnet: without a layout, the engine gives it a place clear of the elements it doesn't hold. In a sequence diagram it isn't drawn."
               },
               "spans": {
                 "type": "array",
