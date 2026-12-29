@@ -2,6 +2,10 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.17.2
+
+Changed: where an orthogonal edge with an end at a frame would end on the frame's border on top of an edge between other elements, the two are drawn side by side if the side has room (5.3). Before, the line between two frames could lie on the line between their nodes, and the two read as one. An end that an anchor's `offset` places doesn't move. Two edges with an end in common can still share a line.
+
 ## v13.17.0
 
 Added: `extensions.layoutCanvas` (8), the canvas size the last layout of every node was given and the size it wrote into `scene.canvas`: `{ "given": { "width", "height" }, "drawn": { "width", "height" } }`. The engine writes it when the two differ. The next layout of every node starts from the size given, so the same engine draws an unchanged document the same way again (3.2, 10.6). Before, each one started from the size the last had written, and could draw the document differently every time. A document stored before this has no record, so the first such layout can still change it.

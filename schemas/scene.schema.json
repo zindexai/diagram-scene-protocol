@@ -860,7 +860,7 @@
       },
       "endpoint": {
         "type": "object",
-        "description": "Edge endpoint. elementId names a node or a frame. An edge to a frame ends at the frame's border, on the side facing the source, straight across where the source lines up and otherwise at the side's center: a connection to all its members rather than one. A group is accepted but has no box, so an edge with an end at a group isn't drawn. An end at a text or an image is drawn to that element's box, and one at a guide or another edge draws no edge; each gets the warning EDGE_ENDPOINT_KIND_INVALID. On entityRelationship diagrams, set `column` to anchor the edge at that column's row inside the entity.",
+        "description": "Edge endpoint. elementId names a node or a frame. An edge to a frame ends at the frame's border, on the side facing the source: a connection to all its members rather than one. A group is accepted but has no box, so an edge with an end at a group isn't drawn. An end at a text or an image is drawn to that element's box, and one at a guide or another edge draws no edge; each gets the warning EDGE_ENDPOINT_KIND_INVALID. On entityRelationship diagrams, set `column` to anchor the edge at that column's row inside the entity.",
         "additionalProperties": false,
         "required": ["elementId"],
         "properties": {
