@@ -2,6 +2,10 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.17.3
+
+Changed: the reference engine parts two edges into one node whose join would show a connection the document doesn't have, if one of them has a clear way of its own (5.3). Say edges from `a` to `t` and `u` share their start, and `b` has an edge to `t` but none to `u`. Before, `b`'s line could join `a`'s and read as leading to `u`.
+
 ## v13.17.2
 
 Changed: where an orthogonal edge with an end at a frame would end on the frame's border on top of an edge between other elements, the two are drawn side by side if the side has room (5.3). Before, the line between two frames could lie on the line between their nodes, and the two read as one. An end that an anchor's `offset` places doesn't move. Two edges with an end in common can still share a line.
