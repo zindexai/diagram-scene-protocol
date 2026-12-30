@@ -2,6 +2,16 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.20.2
+
+Changed: the reference engine draws one node's edge to a frame and its edge to something inside that frame as two lines, each with its own arrowhead, whichever way they point (5.3). Before, the two could run on one line, with the frame's arrowhead on the line to the node inside. The two can still share a line in the cases 5.3 lists, such as at a decision's or gateway's vertex. Edges from one node to separate nodes can still share a line up to where they part.
+
+Changed: the reference engine runs an edge between a table's row and a frame beside the table straight across from the row, where the frame's side reaches that far (5.3). Before, it met the frame level with the table's middle.
+
+Changed: an end at a table's row stays at that row, on the table's left or right side, when the edge's other end has an `anchor` (5.3). Before, it could be drawn level with that end's place, at another row, or at the table's top or bottom.
+
+Changed: a new layout in the layered layout (3.4) places a frame's member that no edge joins in the rank of one of the frame's joined members, or of the nearest frame around it that has some. In a lane it takes the rank of the lane's first joined step, or of its pool's. Before, it could stand in the drawing's first rank, and its frame or pool then reached back past the nodes that lead into it. Nodes that already have a position stay (6.4).
+
 ## v13.19.0
 
 Changed: in a `flowchart` whose frames, if any, have their own `layout`, a new layout by the reference engine stands a run of questions in one column. Where each `no` leads to the next question, directly or after plain steps, each `no` runs straight on and each `yes` turns aside. Before, each `yes` ran on, and each next question stood a step further to the side. A node an edit adds on a `no` of such a run goes on the line, and one on a `yes` goes beside its decision (6.4). A stored layout keeps its shape until an `autoLayout` without `elements`.
