@@ -2,6 +2,12 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.18.4
+
+Changed: a small `nodeSpacing` no longer hides the arrow of an edge without a label between two nodes the reference engine places side by side in one rank and one frame (3.4). They stand at least 24 px apart for one `triangle` and 40 px for two, more for a thick line. Before, a smaller `nodeSpacing` won, down to 0. Other gaps in a new layout can change too, since the engine may keep another of the spacings it tries. An edge without a label gets no such room where it ends on a table's row in `LR` or `RL`, nor at a node an edit adds to an AWS or Google Cloud diagram (5.5), except in a stack of layers. Nodes that already have a position stay.
+
+Changed: a new layout of an AWS or Google Cloud diagram keeps that room too, between any two nodes it stands side by side and an edge joins (3.4, 5.5). Two in one `layer` frame there also keep the room for the edge's label. Before, they stood `nodeSpacing` apart, and the label could cover them.
+
 ## v13.18.0
 
 Added: `extensions.emptyFrames` (8), where the reference engine placed each frame that holds nothing, by frame ID: `{ "x", "y", "width", "height" }`. A frame with no members and no `layout` now gets a place of its own and keeps it (6.4). Before, most such frames were drawn at one fixed box, over the first node and one another. A document stored without the key is drawn as it was until an edit changes it, except an AWS VPC with two or more successive subnet rows that are empty in every zone: each is now drawn, and the zones are deeper.
