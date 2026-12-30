@@ -2,6 +2,14 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.19.0
+
+Changed: in a `flowchart` whose frames, if any, have their own `layout`, a new layout by the reference engine stands a run of questions in one column. Where each `no` leads to the next question, directly or after plain steps, each `no` runs straight on and each `yes` turns aside. Before, each `yes` ran on, and each next question stood a step further to the side. A node an edit adds on a `no` of such a run goes on the line, and one on a `yes` goes beside its decision (6.4). A stored layout keeps its shape until an `autoLayout` without `elements`.
+
+Changed: in the same flowcharts, a node an edit inserts on an exit that turns aside, where it has no room, goes on the line of the node it leads to, and what lies past it moves along the flow (6.4). Before, it took the nearest free place and nothing moved.
+
+Changed: in the same flowcharts, an `order` constraint between the targets of a decision's `yes` and `no` exits sets their sides where they land in different ranks too (7), except where several decisions' `yes` exits lead to one node. Before, a new layout could put them the other way round there.
+
 ## v13.18.4
 
 Changed: a small `nodeSpacing` no longer hides the arrow of an edge without a label between two nodes the reference engine places side by side in one rank and one frame (3.4). They stand at least 24 px apart for one `triangle` and 40 px for two, more for a thick line. Before, a smaller `nodeSpacing` won, down to 0. Other gaps in a new layout can change too, since the engine may keep another of the spacings it tries. An edge without a label gets no such room where it ends on a table's row in `LR` or `RL`, nor at a node an edit adds to an AWS or Google Cloud diagram (5.5), except in a stack of layers. Nodes that already have a position stay.
