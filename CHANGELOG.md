@@ -2,6 +2,10 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.21.3
+
+Changed: in a new layout in the layered layout (3.4), edges with an end at a frame that form a loop each run one way as a whole. Two frames with an edge each way usually stand one after the other, and so do a frame and a node outside it. Before, the members of the two could stand in turn, one rank after another, which stretched each frame along the drawing. Two frames can still overlap along the flow where edges also join their members, or where a frame's last node is written before the node that leads into it. Nodes that already have a position stay (6.4).
+
 ## v13.21.2
 
 Changed: in a document with AWS or Google Cloud groups, too, a side's other ends move over where two arrowheads on it have too little room (5.3). Two AWS arrowheads on one side of a card or an icon there stand about 20 px apart where the side has room. Before, they could stand 16 px apart.
