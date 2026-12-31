@@ -2,6 +2,12 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.21.1
+
+Changed: where two arrowheads on one side of a node have too little room, the side's other ends move over too, as near as 8 px to a corner (5.3). Before, only the two moved, as they still do in AWS and Google Cloud diagrams. A straight line can sit further off the middle for it, and stays straight.
+
+Changed: ends anchored to one side each keep a place of their own where the side holds all its ends 12 px apart (13.6 px in a Google Cloud diagram) (5.3). Before, two edges drawn alike could meet at one point there. They still meet at a diamond's vertex, for an org chart's direct reports, and where an anchored exit leaves with other exits that fork in a `flowchart`, `workflow`, `uiflow` or `orgchart` document. A straight line that leaves such ends no room beside it takes a step. On a shorter side, in an `architecture`, `entityRelationship` or `network` document or one without a family, neighboring ends drawn alike can share a place, with a dot where their lines join.
+
 ## v13.21.0
 
 Changed: what the reference engine does with a relative layout (6.3).
