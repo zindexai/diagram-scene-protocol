@@ -742,6 +742,7 @@
       },
       "placeClause": {
         "type": "object",
+        "description": "Where to put the element: exactly one of rightOf, leftOf, above, below or inside, naming another element's ID. That element needs a box: a node, a text, an image or a frame with its own layout. The element isn't drawn beside a group, an edge, a guide, a spanning frame, any frame in a sequence diagram, or a frame that has no layout.",
         "additionalProperties": false,
         "properties": {
           "above": {
@@ -757,7 +758,8 @@
             "$ref": "#/$defs/id"
           },
           "inside": {
-            "$ref": "#/$defs/id"
+            "$ref": "#/$defs/id",
+            "description": "A frame, or a node whose nodeType is container: the element goes in the middle of it. A node or a frame placed inside a frame without a layout becomes a member of that frame instead: the save adds it to the frame's children, and the engine places it. A text or an image placed there isn't drawn, nor is anything placed inside a group, a spanning frame or a sequence diagram's frame."
           },
           "gap": {
             "$ref": "#/$defs/nonNegativeNumber",

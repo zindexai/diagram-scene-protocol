@@ -2,6 +2,21 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.21.0
+
+Changed: what the reference engine does with a relative layout (6.3).
+
+- A node or a frame placed `inside` a frame without a `layout` becomes a member of that frame: a save adds it to the frame's `children` and stores an absolute layout for it. Before, it wasn't drawn.
+- A node or a frame that a lane lists stays in that lane, whatever it is placed against. Before, the lane grew at each save to reach an element placed against another lane's. Placed against something in no lane, a pool, a lane or the inside of another lane's node, it is stored with an absolute layout in its own lane instead.
+- A text or an image that a lane lists is drawn at its place, and the lane doesn't grow to hold one that stands outside it.
+- The place holds against the box the other element is drawn at, after frames, pools, cloud groups and constraints have settled. Before, some elements were placed before the element they name had moved.
+- `distribute`, `stack`, `grid`, `minGap` and `noOverlap` keep a relatively placed element at its place and set the others around it, and an `align` takes the others to its line (section 7).
+- A new layout that holds a relatively placed node is fitted to its canvas and centered like any other, and the size is stored in `canvas` (3.2). Before, it wasn't centered, and a canvas larger than the drawing stayed as it was.
+
+Added: two warnings from the reference engine. `RELATIVE_NOT_PLACED` names an element that isn't drawn because what it is placed against has no box. `RELATIVE_PLACE_CHANGED` names one that is drawn somewhere else than its place says, and what to change. An `align` on the axis a relative layout's side lies along gets `ORDER_CONSTRAINT_CONTRADICTION`.
+
+Changed: the schemas' descriptions of `place` and `inside` say which elements have a box to be placed against, and what `inside` does in a frame without a `layout` (6.3). `autoLayout`'s says what becomes of an element placed against a frame that drops its `layout`.
+
 ## v13.20.2
 
 Changed: the reference engine draws one node's edge to a frame and its edge to something inside that frame as two lines, each with its own arrowhead, whichever way they point (5.3). Before, the two could run on one line, with the frame's arrowhead on the line to the node inside. The two can still share a line in the cases 5.3 lists, such as at a decision's or gateway's vertex. Edges from one node to separate nodes can still share a line up to where they part.
