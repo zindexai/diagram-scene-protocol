@@ -2,6 +2,12 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.21.2
+
+Changed: in a document with AWS or Google Cloud groups, too, a side's other ends move over where two arrowheads on it have too little room (5.3). Two AWS arrowheads on one side of a card or an icon there stand about 20 px apart where the side has room. Before, they could stand 16 px apart.
+
+Changed: a straight line that leaves edges anchored to one side of an AWS icon too little room takes a step, as it does on any other node (5.3). Before, such edges could end less than 12 px apart on a side that holds them.
+
 ## v13.21.1
 
 Changed: where two arrowheads on one side of a node have too little room, the side's other ends move over too, as near as 8 px to a corner (5.3). Before, only the two moved, as they still do in AWS and Google Cloud diagrams. A straight line can sit further off the middle for it, and stays straight.
