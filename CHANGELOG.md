@@ -2,6 +2,20 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.22.0
+
+Changed: in a new layout in the layered layout (3.4), the engine looks further for an order of the nodes and frames in each rank that crosses fewer edges. It tries nodes and whole frames at other places in their ranks. It counts crossings before it routes the edges, so a drawing can still have crossings another order would avoid, and now and then more than before. `order` constraints hold, and lanes and layers keep the order they are listed in. The same goes for new nodes one edit adds together, and where an AWS or Google Cloud diagram lays nodes out in ranks. Nodes that already have a position stay (6.4).
+
+Changed: the layered layout counts an edge that leads back to an earlier rank when it orders the nodes of a rank (3.4). Before, it left such an edge out, and other edges could cross it.
+
+Changed: in an `entityRelationship` document that flows left to right or right to left, the layout counts an edge that ends at a table's row by that row when it looks for crossings. Before, it counted by table, and missed that two edges into rows of one table cross. It never reorders a table's rows, so a crossing their order forces stays.
+
+Changed: where the labels of parallel edges would overlap beside the shared start of edges that fork, the start moves along the side with all its edges, if the labels then overlap less (5.3). Before, it stayed. It still stays on an AWS icon, where an anchor or a table's row places it, and where one of its edges would run into a node.
+
+Changed: an edge that takes one step between two nodes keeps room for the arrowhead or crow's foot at both ends when the step moves off another edge's label (5.3). Before, one end could be left too little.
+
+Changed: where two edges run along one line into one side of a node, or out of one, their ends stand in the order that keeps the two from crossing there (5.3). An end that an anchor's `offset` or a table's row places stays. Before, the order of the edges in the document decided, and they could cross.
+
 ## v13.21.3
 
 Changed: in a new layout in the layered layout (3.4), edges with an end at a frame that form a loop each run one way as a whole. Two frames with an edge each way usually stand one after the other, and so do a frame and a node outside it. Before, the members of the two could stand in turn, one rank after another, which stretched each frame along the drawing. Two frames can still overlap along the flow where edges also join their members, or where a frame's last node is written before the node that leads into it. Nodes that already have a position stay (6.4).
