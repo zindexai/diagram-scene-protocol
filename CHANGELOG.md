@@ -2,6 +2,16 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.22.2
+
+Changed: in a new layout in the layered layout, a label that leaves too little of its line showing widens the gap between the two ranks, whatever other labels are in the gap (3.4). Before, the engine added the missing length to that label's own size, so a larger label in the gap could leave it no wider. Where the line turns in the gap, or another edge crosses it there, the gap widens by twice the missing length, since only half falls on the label's side. Some labels can still lack room. AWS's and Google Cloud's arrangements don't change, and nodes that already have a position stay (6.4).
+
+Changed: in an `architecture` or `workflow` document, where an edge drawn as one straight line stands in another edge's way to the same side of a node, the straight line slides along the sides of both its nodes so the two don't cross (5.3). It stays straight, moves only as far as the two sides overlap, and stays clear of the other ends on both. Before, the two could cross, depending on which node the document listed first.
+
+They can still cross where the two sides overlap too little, or where a node, a frame's border or a title is in the way. They can too where an anchor's `offset` places the straight line, or where it shares its start with other edges. Nothing changes where the two edges meet on a side of an AWS icon. A version already saved keeps its image. The next edit of its diagram draws the edges this way, and moves no saved node for it.
+
+Fixed: a node an edit adds, joined by a labeled edge to a node in another lane, or in a frame with its own `layout`, could move saved nodes more than a thousand pixels (6.4). The engine took the far end of that lane or frame for a border the label had to clear, though the edge goes in through the side. Saved nodes now move only as far as the label needs.
+
 ## v13.22.1
 
 Changed: when the engine lays out every node in the layered layout (3.4), it also tries an order of each rank that keeps edges from passing a frame that holds neither of their ends, and keeps the drawing that scores best. An edge that stands on one side of such a frame in one rank, and on its other side in the next, has to go around the frame or through it. Before, no order the engine tried took that into account. An order that clears a frame can cross more edges. Some edges still pass one, for instance where clearing it would add too many crossings, where the drawing that lets them pass scores better, or where a constraint or a frame's set place leaves no other order.
