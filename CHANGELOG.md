@@ -2,6 +2,12 @@
 
 Each entry is a tag in this repository, named for the Zindex release that first served that version of the spec and schemas. Documents in every version so far carry `"schemaVersion": "0.1"`.
 
+## v13.22.1
+
+Changed: when the engine lays out every node in the layered layout (3.4), it also tries an order of each rank that keeps edges from passing a frame that holds neither of their ends, and keeps the drawing that scores best. An edge that stands on one side of such a frame in one rank, and on its other side in the next, has to go around the frame or through it. Before, no order the engine tried took that into account. An order that clears a frame can cross more edges. Some edges still pass one, for instance where clearing it would add too many crossings, where the drawing that lets them pass scores better, or where a constraint or a frame's set place leaves no other order.
+
+A pool counts as a frame here. A lane, a frame inside a pool, a spanning frame, and any other frame with its own `layout` don't. AWS's and Google Cloud's arrangements don't change. New nodes an edit adds are still ordered by crossings alone. Nodes that already have a position stay (6.4).
+
 ## v13.22.0
 
 Changed: in a new layout in the layered layout (3.4), the engine looks further for an order of the nodes and frames in each rank that crosses fewer edges. It tries nodes and whole frames at other places in their ranks. It counts crossings before it routes the edges, so a drawing can still have crossings another order would avoid, and now and then more than before. `order` constraints hold, and lanes and layers keep the order they are listed in. The same goes for new nodes one edit adds together, and where an AWS or Google Cloud diagram lays nodes out in ranks. Nodes that already have a position stay (6.4).
